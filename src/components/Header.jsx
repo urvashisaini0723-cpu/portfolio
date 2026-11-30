@@ -39,16 +39,29 @@ export default function Header() {
         <ul className="hidden gap-1 md:flex">
           {NAV_ITEMS.map(([id, label]) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
-                className={`rounded-full px-4 py-2 font-body text-sm transition ${
-                  active === id
-                    ? "bg-(--color-canvas) text-(--color-accent-deep)"
-                    : "text-(--color-canvas)/80 hover:text-(--color-canvas)"
-                }`}
-              >
-                {label}
-              </a>
+              {id === "home" ? (
+                <Link
+                  to="/"
+                  className={`rounded-full px-4 py-2 font-body text-sm transition ${
+                    active === id
+                      ? "bg-(--color-canvas) text-(--color-accent-deep)"
+                      : "text-(--color-canvas)/80 hover:text-(--color-canvas)"
+                  }`}
+                >
+                  {label}
+                </Link>
+              ) : (
+                <a
+                  href={`#${id}`}
+                  className={`rounded-full px-4 py-2 font-body text-sm transition ${
+                    active === id
+                      ? "bg-(--color-canvas) text-(--color-accent-deep)"
+                      : "text-(--color-canvas)/80 hover:text-(--color-canvas)"
+                  }`}
+                >
+                  {label}
+                </a>
+              )}
             </li>
           ))}
           <li>
@@ -89,17 +102,31 @@ export default function Header() {
         <ul className="border-t border-(--color-canvas)/20 px-6 py-3 md:hidden">
           {NAV_ITEMS.map(([id, label]) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
-                onClick={() => setMenuOpen(false)}
-                className={`block py-2 font-body ${
-                  active === id
-                    ? "text-(--color-canvas)"
-                    : "text-(--color-canvas)/70"
-                }`}
-              >
-                {label}
-              </a>
+              {id === "home" ? (
+                <Link
+                  to="/"
+                  onClick={() => setMenuOpen(false)}
+                  className={`block py-2 font-body ${
+                    active === id
+                      ? "text-(--color-canvas)"
+                      : "text-(--color-canvas)/70"
+                  }`}
+                >
+                  {label}
+                </Link>
+              ) : (
+                <a
+                  href={`#${id}`}
+                  onClick={() => setMenuOpen(false)}
+                  className={`block py-2 font-body ${
+                    active === id
+                      ? "text-(--color-canvas)"
+                      : "text-(--color-canvas)/70"
+                  }`}
+                >
+                  {label}
+                </a>
+              )}
             </li>
           ))}
           <li>
