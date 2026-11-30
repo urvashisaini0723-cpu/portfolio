@@ -9,6 +9,7 @@
     { "source": "/health", "destination": "https://urvashi-portfolio-api.onrender.com/api/health" },
     { "source": "/ping", "destination": "https://urvashi-portfolio-api.onrender.com/api/health" },
     { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/:path*", "destination": "/admin/index.html" }
+    { "source": "/admin/:path*", "destination": "/admin/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
