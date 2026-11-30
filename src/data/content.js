@@ -4,7 +4,6 @@ export const NAV_ITEMS = [
   ["skills", "Skills"],
   ["learning", "Learning"],
   ["projects", "Projects"],
-  ["blog", "Blog"],
   ["contact", "Contact"],
 ];
 
