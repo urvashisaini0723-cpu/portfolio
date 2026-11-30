@@ -1,3 +1,4 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Header from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
 import About from "./components/About.jsx";
@@ -6,6 +7,7 @@ import Learning from "./components/Learning.jsx";
 import Projects from "./components/Projects.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
+import Blog from "./pages/Blog.jsx";
 import useSmoothScroll from "./hooks/useSmoothScroll.js";
 import useReveal from "./hooks/useReveal.js";
 
@@ -14,17 +16,25 @@ export default function App() {
   useReveal();
 
   return (
-    <>
+    <BrowserRouter>
       <Header />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Learning />
-        <Projects />
-        <Contact />
-      </main>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <main>
+              <Hero />
+              <About />
+              <Skills />
+              <Learning />
+              <Projects />
+              <Contact />
+            </main>
+          }
+        />
+        <Route path="/blog" element={<Blog />} />
+      </Routes>
       <Footer />
-    </>
+    </BrowserRouter>
   );
 }
