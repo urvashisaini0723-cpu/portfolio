@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { NAV_ITEMS } from "../data/content.js";
 
 export default function Header() {
@@ -51,14 +50,6 @@ export default function Header() {
               </a>
             </li>
           ))}
-          <li>
-            <Link
-              to="/blog"
-              className="rounded-full px-4 py-2 font-body text-sm text-(--color-canvas)/80 hover:text-(--color-canvas)"
-            >
-              Blog Page
-            </Link>
-          </li>
         </ul>
 
         <button
@@ -102,15 +93,6 @@ export default function Header() {
               </a>
             </li>
           ))}
-          <li>
-            <Link
-              to="/blog"
-              onClick={() => setMenuOpen(false)}
-              className="block py-2 font-body text-(--color-canvas)/70"
-            >
-              Blog Page
-            </Link>
-          </li>
         </ul>
       )}
     </header>
