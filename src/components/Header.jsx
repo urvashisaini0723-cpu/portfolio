@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { NAV_ITEMS } from "../data/content.js";
 
 export default function Header() {
@@ -29,12 +28,12 @@ export default function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-(--color-canvas)/20 bg-(--color-accent-deep)/85 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link
-          to="/"
+        <a
+          href="#home"
           className="font-display text-xl font-extrabold tracking-tight text-(--color-canvas)"
         >
           urvashi<span className="text-(--color-accent-soft)">*</span>
-        </Link>
+        </a>
 
         <ul className="hidden gap-1 md:flex">
           {NAV_ITEMS.map(([id, label]) => (
@@ -51,14 +50,6 @@ export default function Header() {
               </a>
             </li>
           ))}
-          <li>
-            <Link
-              to="/blog"
-              className="rounded-full px-4 py-2 font-body text-sm text-(--color-canvas)/80 hover:text-(--color-canvas)"
-            >
-              Blog Page
-            </Link>
-          </li>
         </ul>
 
         <button
@@ -102,15 +93,6 @@ export default function Header() {
               </a>
             </li>
           ))}
-          <li>
-            <Link
-              to="/blog"
-              onClick={() => setMenuOpen(false)}
-              className="block py-2 font-body text-(--color-canvas)/70"
-            >
-              Blog Page
-            </Link>
-          </li>
         </ul>
       )}
     </header>
