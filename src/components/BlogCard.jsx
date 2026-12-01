@@ -15,8 +15,9 @@ export default function BlogCard() {
 
         <div className="blog-grid mt-16">
           {BLOG_POSTS.map((post) => (
-            <article
+            <a
               key={post.id}
+              href="/burger-rush"
               className="blog-card block"
             >
               {/* Cover page — first screen of the blog */}
@@ -105,7 +106,7 @@ export default function BlogCard() {
                   </div>
                 </div>
               </div>
-            </article>
+            </a>
           ))}
         </div>
       </div>
