@@ -131,6 +131,69 @@ export const PROJECTS = [
   },
 ];
 
+export const BLOG_POSTS = [
+  {
+    id: "burger-rush-blog",
+    title: "Burger Rush: How I Built a Browser Game with AI",
+    cover: "/img/burger-rush.webp",
+    type: "Projects",
+    date: "30 Nov 2026",
+    desc:
+      "A fast-paced catch-and-stack game built in Google AI Studio. Here is how I planned it, fixed problems, and what I learned.",
+    goal:
+      "I wanted to build a small, fun game that runs directly in the browser, with no download or install. The idea was simple: ingredients fall from the top, the player catches them in the right order to build a burger, dodges the wrong foods, and tries to beat their high score. It was also a chance to see how far I could go by building with AI tools.",
+    instructions: [
+      "Wrote the game idea and rules clearly, then gave them as prompts in Google AI Studio.",
+      "Built the core loop: falling ingredients, a catching plate, score, and a stacking burger.",
+      "Added the ingredient order rule, wrong foods to dodge, and a high score.",
+      "Tested the game again and again, then improved the prompts and fixed what felt wrong.",
+      "Made it work on mobile screens too, and published the game link.",
+    ],
+    difficulties: [
+      {
+        problem:
+          "AI did not give the exact result from my first prompt.",
+        solution:
+          "I wrote smaller, clearer prompts and changed one thing at a time.",
+      },
+      {
+        problem:
+          "Game speed and difficulty felt too easy or too hard.",
+        solution:
+          "I played many rounds and tuned the falling speed and spawn rate.",
+      },
+      {
+        problem:
+          "Catching the right ingredient in order was confusing.",
+        solution:
+          "I made the next required ingredient visible so the player knows what to catch.",
+      },
+      {
+        problem: "Controls were awkward on a phone.",
+        solution:
+          "I tested on mobile and adjusted the touch controls and layout.",
+      },
+    ],
+    learnings: [
+      "Clear prompts give much better results. Being specific saves time.",
+      "A game needs a lot of testing. Small changes in speed or rules change how it feels.",
+      "AI is a good helper, but I still need to understand the code and decide what is right.",
+      "Always test on both desktop and mobile.",
+    ],
+    builtWith: "Google AI Studio, HTML, CSS, JavaScript",
+    links: [
+      {
+        label: "Play the game",
+        url: "https://burger-rush-1.ai.studio",
+      },
+      {
+        label: "View code on GitHub",
+        url: "https://github.com/urvashisaini0723-cpu/Burger-Rush-",
+      },
+    ],
+  },
+];
+
 export const CONTACT = {
   email: "urvashisaini0723@gmail.com",
   location: "Kaithal, Haryana",
