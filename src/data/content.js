@@ -135,11 +135,10 @@ export const BLOG_POSTS = [
   {
     id: "burger-rush-blog",
     title: "Burger Rush: How I Built a Browser Game with AI",
-    cover: "/img/burger-rush.webp",
-    type: "Projects",
+    cover: "/images/burger-rush.png",
+    type: "Game Development",
     date: "30 Nov 2026",
-    desc:
-      "A fast-paced catch-and-stack game built in Google AI Studio. Here is how I planned it, fixed problems, and what I learned.",
+    desc: "Google AI Studio me bana ek fast-paced burger game.",
     goal:
       "I wanted to build a small, fun game that runs directly in the browser, with no download or install. The idea was simple: ingredients fall from the top, the player catches them in the right order to build a burger, dodges the wrong foods, and tries to beat their high score. It was also a chance to see how far I could go by building with AI tools.",
     instructions: [
@@ -189,6 +188,48 @@ export const BLOG_POSTS = [
       {
         label: "View code on GitHub",
         url: "https://github.com/urvashisaini0723-cpu/Burger-Rush-",
+      },
+    ],
+  },
+  {
+    id: "fly-high-consultancy",
+    title: "Fly High Consultancy",
+    cover: "/images/fly-high-consultancy.png",
+    type: "Website",
+    date: "02 Dec 2026",
+    desc: "A responsive consultancy website designed and deployed on Vercel.",
+    goal:
+      "To build a clean and mobile-friendly consultancy website where clients can easily get in touch.",
+    instructions: [
+      "Planned the website layout and design.",
+      "Built the frontend using HTML, CSS, and JavaScript.",
+      "Added responsive design so it looks good on mobile too.",
+      "Deployed on Vercel and generated the live link.",
+    ],
+    difficulties: [
+      {
+        problem: "Layout was not displaying correctly on mobile screens.",
+        solution: "Fixed the layout using media queries and flexbox.",
+      },
+      {
+        problem: "Images were taking too long to load.",
+        solution: "Optimized image sizes and added lazy loading.",
+      },
+    ],
+    learnings: [
+      "Responsive design is important for every website.",
+      "Testing should be done on both mobile and desktop before deployment.",
+      "Image optimization improves website speed.",
+    ],
+    builtWith: "HTML, CSS, JavaScript, Vercel",
+    links: [
+      {
+        label: "Live Website",
+        url: "https://fly-high-consultancy.vercel.app",
+      },
+      {
+        label: "View code on GitHub",
+        url: "https://github.com/urvashisaini0723-cpu/fly-high-consultancy",
       },
     ],
   },

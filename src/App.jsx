@@ -8,6 +8,7 @@ import Projects from "./components/Projects.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
 import BlogPage from "./pages/Blog.jsx";
+import BlogDetail from "./pages/BlogDetail.jsx";
 import BurgerRush from "./pages/BurgerRush.jsx";
 import useSmoothScroll from "./hooks/useSmoothScroll.js";
 import useReveal from "./hooks/useReveal.js";
@@ -34,6 +35,7 @@ export default function App() {
           }
         />
         <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:id" element={<BlogDetail />} />
         <Route path="/burger-rush" element={<BurgerRush />} />
       </Routes>
       <Footer />

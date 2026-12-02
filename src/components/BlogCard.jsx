@@ -1,4 +1,5 @@
 import { BLOG_POSTS } from "../data/content.js";
+import { Link } from "react-router-dom";
 
 export default function BlogCard() {
   return (
@@ -15,12 +16,12 @@ export default function BlogCard() {
 
         <div className="blog-grid mt-16">
           {BLOG_POSTS.map((post) => (
-            <a
+            <Link
               key={post.id}
-              href="/burger-rush"
+              to={`/blog/${post.id}`}
               className="blog-card block"
             >
-              {/* Cover page — first screen of the blog */}
+              {/* Cover image */}
               <img
                 className="blog-card__image"
                 src={post.cover}
@@ -31,82 +32,12 @@ export default function BlogCard() {
                 <span className="blog-card__tag">{post.type}</span>
                 <h3 className="blog-card__title">{post.title}</h3>
                 <p className="blog-card__text">{post.desc}</p>
-
-                {/* Goal */}
-                <div className="mt-6">
-                  <h4 className="font-body text-sm font-semibold text-(--color-ink) mb-2">
-                    Goal
-                  </h4>
-                  <p className="font-body text-(--color-ink)/80 text-sm leading-relaxed">
-                    {post.goal}
-                  </p>
-                </div>
-
-                {/* Instructions */}
-                <div className="mt-6">
-                  <h4 className="font-body text-sm font-semibold text-(--color-ink) mb-2">
-                    What I Did
-                  </h4>
-                  <ul className="list-disc list-inside font-body text-(--color-ink)/80 text-sm leading-relaxed space-y-1">
-                    {post.instructions.map((step, i) => (
-                      <li key={i}>{step}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Difficulties & solutions */}
-                <div className="mt-6">
-                  <h4 className="font-body text-sm font-semibold text-(--color-ink) mb-2">
-                    Difficulties &amp; How I Solved Them
-                  </h4>
-                  <ul className="font-body text-(--color-ink)/80 text-sm leading-relaxed space-y-3">
-                    {post.difficulties.map((d, i) => (
-                      <li key={i} className="pl-2 border-l-2 border-l-(--color-accent-soft)">
-                        <p className="mb-1"><strong>Problem:</strong> {d.problem}</p>
-                        <p><strong>Solution:</strong> {d.solution}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* What I learned */}
-                <div className="mt-6">
-                  <h4 className="font-body text-sm font-semibold text-(--color-ink) mb-2">
-                    What I Learned
-                  </h4>
-                  <ul className="list-disc list-inside font-body text-(--color-ink)/80 text-sm leading-relaxed space-y-1">
-                    {post.learnings.map((l, i) => (
-                      <li key={i}>{l}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Built with */}
-                <div className="mt-6 pt-4 border-t border-(--color-canvas)/20">
-                  <p className="font-body text-xs text-(--color-ink)/60 uppercase tracking-wider">
-                    Built with: {post.builtWith}
-                  </p>
-                </div>
-
-                {/* Links footer */}
-                <div className="blog-card__footer mt-6">
-                  <span className="blog-card__date">{post.date}</span>
-                  <div className="flex gap-3">
-                    {post.links.map((link, i) => (
-                      <a
-                        key={i}
-                        href={link.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="blog-card__more inline-flex items-center gap-1"
-                      >
-                        {link.label} <span aria-hidden="true">↗</span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
               </div>
-            </a>
+              <div className="blog-card__footer">
+                <span className="blog-card__date">{post.date}</span>
+                <span className="blog-card__more">Read More ↗</span>
+              </div>
+            </Link>
           ))}
         </div>
       </div>
