@@ -1,5 +1,4 @@
 import { BLOG_POSTS } from "../data/content.js";
-import { Link } from "react-router-dom";
 
 export default function BlogCard() {
   return (
@@ -16,9 +15,9 @@ export default function BlogCard() {
 
         <div className="blog-grid mt-16">
           {BLOG_POSTS.map((post) => (
-            <Link
+            <a
               key={post.id}
-              to={`/blog/${post.id}`}
+              href={`/blog/${post.id}`}
               className="blog-card block"
             >
               {/* Cover image */}
@@ -37,7 +36,7 @@ export default function BlogCard() {
                 <span className="blog-card__date">{post.date}</span>
                 <span className="blog-card__more">Read More ↗</span>
               </div>
-            </Link>
+            </a>
           ))}
         </div>
       </div>
