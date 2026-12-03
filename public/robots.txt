@@ -13,4 +13,4 @@ Allow: /icons/
 Allow: /favicon.svg
 Allow: /manifest.webmanifest
 
-Sitemap: https://urvashi-portfolio-tawny.vercel.app/sitemap.xml
+Sitemap: https://portfolio-urvashi11.vercel.app/sitemap.xml

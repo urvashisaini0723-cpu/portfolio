@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://urvashi-portfolio-tawny.vercel.app/</loc>
+    <loc>https://portfolio-urvashi11.vercel.app/</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://urvashi-portfolio-tawny.vercel.app/img/urvashi.webp</image:loc>
+      <image:loc>https://portfolio-urvashi11.vercel.app/img/urvashi.webp</image:loc>
       <image:title>Urvashi Saini — AI &amp; Digital Marketing Learner</image:title>
       <image:caption>Portrait of Urvashi Saini, BCA graduate and MCA student from Kaithal, Haryana.</image:caption>
     </image:image>
