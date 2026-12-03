@@ -135,7 +135,7 @@ export const BLOG_POSTS = [
   {
     id: "burger-rush-blog",
     title: "Burger Rush: How I Built a Browser Game with AI",
-    cover: "/images/burger-rush.png",
+    cover: "/img/burger-rush.webp",
     type: "Game Development",
     date: "30 Nov 2026",
     desc: "Google AI Studio me bana ek fast-paced burger game.",
@@ -194,7 +194,7 @@ export const BLOG_POSTS = [
   {
     id: "fly-high-consultancy",
     title: "Fly High Consultancy",
-    cover: "/images/fly-high-consultancy.png",
+    cover: "/img/fly-high-consultancy.webp",
     type: "Website",
     date: "02 Dec 2026",
     desc: "A responsive consultancy website designed and deployed on Vercel.",
