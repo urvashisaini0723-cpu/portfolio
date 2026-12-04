@@ -40,7 +40,7 @@ export default function Projects() {
                   src={project.image}
                   alt={`${project.name} preview`}
                   loading="lazy"
-                  className="mt-4 w-full rounded-sm object-cover bg-(--color-accent-soft)"
+                  className="mt-4 h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
                 />
               )}
               <p className="mt-3 font-body text-(--color-ink)/75">

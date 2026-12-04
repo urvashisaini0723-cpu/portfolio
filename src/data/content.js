@@ -124,7 +124,7 @@ export const PROJECTS = [
   {
     name: "Fly High Consultancy",
     type: "Website",
-    image: "/img/fly-high-consultancy.webp",
+    image: "/img/fly-high-consultancy.jpeg",
     url: "https://fly-high-consultancy.vercel.app",
     label: "fly-high-consultancy.vercel.app",
     desc: "A responsive consultancy website, designed, developed and deployed online on Vercel.",

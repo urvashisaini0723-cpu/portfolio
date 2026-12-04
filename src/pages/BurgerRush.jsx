@@ -24,7 +24,7 @@ export default function BurgerRush() {
       <img
         src={post.cover}
         alt={`${post.title} cover`}
-        className="w-full h-64 object-cover rounded-md mb-8 bg-(--color-accent-soft)"
+        className="w-full h-auto object-contain rounded-md mb-8 bg-(--color-accent-soft)"
         loading="lazy"
       />
 
@@ -109,13 +109,13 @@ export default function BurgerRush() {
           <img
             src={post.cover}
             alt="Start screen of Burger Rush"
-            className="w-full h-48 object-cover rounded-md bg-(--color-accent-soft)"
+            className="w-full h-auto object-contain rounded-md bg-(--color-accent-soft)"
             loading="lazy"
           />
           <img
             src={post.cover}
             alt="Gameplay: catching ingredients and building the burger"
-            className="w-full h-48 object-cover rounded-md bg-(--color-accent-soft)"
+            className="w-full h-auto object-contain rounded-md bg-(--color-accent-soft)"
             loading="lazy"
           />
         </div>
