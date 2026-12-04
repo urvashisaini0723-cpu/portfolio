@@ -25,7 +25,7 @@ export default function Login() {
       {/* Split-screen: image on the left, form on the right */}
       <section
         className="admin-login-art"
-        style={{ backgroundImage: `linear-gradient(135deg, rgba(43,26,46,.55), rgba(43,26,46,.25)), url(${import.meta.env.BASE_URL}img/urvashi.webp)` }}
+        style={{ backgroundImage: `linear-gradient(135deg, rgba(43,26,46,.55), rgba(43,26,46,.25)), url(${import.meta.env.BASE_URL}img/admin-login.jpg)` }}
         aria-hidden="true"
       >
         <div className="admin-login-art-inner">
