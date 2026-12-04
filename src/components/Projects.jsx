@@ -43,17 +43,81 @@ export default function Projects() {
                   className="mt-4 h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
                 />
               )}
-              <p className="mt-3 font-body text-(--color-ink)/75">
-                {project.desc}
-              </p>
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-(--color-accent-deep) px-5 py-2.5 font-body text-sm text-(--color-canvas) transition hover:brightness-125"
-              >
-                {project.label} <span aria-hidden="true">↗</span>
-              </a>
+              {project.desc && (
+                <p className="mt-3 font-body text-(--color-ink)/75">
+                  {project.desc}
+                </p>
+              )}
+
+              {project.builtWith && (
+                <p className="mt-3 font-body text-sm text-(--color-ink)/75">
+                  <span className="font-extrabold text-(--color-ink)">Built with</span> {project.builtWith}
+                </p>
+              )}
+
+              {project.goal && (
+                <div className="mt-4">
+                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">Goal</h4>
+                  <p className="mt-1 font-body text-(--color-ink)/75">{project.goal}</p>
+                </div>
+              )}
+
+              {project.whatIDid?.length > 0 && (
+                <div className="mt-4">
+                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">What I Did</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 font-body text-(--color-ink)/75">
+                    {project.whatIDid.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {project.difficulties?.length > 0 && (
+                <div className="mt-4">
+                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">Difficulties and How I Solved Them</h4>
+                  <ul className="mt-2 space-y-2 font-body text-(--color-ink)/75">
+                    {project.difficulties.map((d) => (
+                      <li key={d.problem}>
+                        <span className="font-extrabold text-(--color-ink)">Problem:</span> {d.problem}{" "}
+                        <span className="font-extrabold text-(--color-ink)">Solution:</span> {d.solution}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {project.learned?.length > 0 && (
+                <div className="mt-4">
+                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">What I Learned</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 font-body text-(--color-ink)/75">
+                    {project.learned.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-(--color-accent-deep) px-5 py-2.5 font-body text-sm text-(--color-canvas) transition hover:brightness-125"
+                >
+                  {project.playLabel || project.label} <span aria-hidden="true">↗</span>
+                </a>
+                {project.github && (
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-(--color-ink)/30 px-5 py-2.5 font-body text-sm text-(--color-ink) transition hover:bg-(--color-ink)/10"
+                  >
+                    {project.githubLabel || "GitHub repo"} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>
