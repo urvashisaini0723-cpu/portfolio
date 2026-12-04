@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Portfolio website of Urvashi Saini — aspiring software developer.",
+  "description": "Portfolio website of Urvashi Saini \u2014 aspiring software developer.",
   "engines": {
     "node": ">=20"
   },
@@ -14,7 +14,9 @@
     "build:admin": "vite build --config vite.admin.config.js",
     "preview": "vite preview",
     "start": "node server/index.js",
-    "test:email": "node scripts/test-email.mjs"
+    "test:email": "node scripts/test-email.mjs",
+    "dev:admin": "vite --config vite.admin.config.js",
+    "start:fresh": "npm run build && node server/index.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

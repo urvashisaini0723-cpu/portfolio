@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 // URL + key .env (project root) se aate hain, ya hosting (Vercel) env vars se.
 // Dono naam accept hain: VITE_SUPABASE_PUBLISHABLE_KEY ya VITE_SUPABASE_ANON_KEY.
 function clean(value) {
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === "string" ? value.trim().replace(/^["']|["']$/g, "").trim() : "";
 }
 
 const url = clean(import.meta.env.VITE_SUPABASE_URL);
