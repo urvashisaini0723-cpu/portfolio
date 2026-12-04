@@ -173,7 +173,53 @@ export const PROJECTS = [
     image: "/img/fly-high-consultancy.jpeg",
     url: "https://fly-high-consultancy.vercel.app",
     label: "fly-high-consultancy.vercel.app",
-    desc: "A responsive consultancy website, designed, developed and deployed online on Vercel.",
+    // Source: Fly_High_Consultancy_Blog (PDF) — wording kept verbatim.
+    desc: "How I built a responsive website for a study abroad and visa consultancy",
+    playLabel: "Visit the website",
+    githubLabel: "GitHub repo",
+    github: "https://github.com/urvashisaini0723-cpu/fly-high-consultancy",
+    builtWith: "Web development, GitHub (code), Vercel (hosting)",
+    goal:
+      "Fly High Consultancy is a study abroad and visa consultancy in Pehowa. It helps students and families with study, tourist and spouse visas for Canada, Australia, the UK, the USA, New Zealand and Europe, along with IELTS/PTE preparation and interview guidance. My goal was a clean, fast website that explains these services clearly, works on a phone, and makes it easy to ask for a free consultation.",
+    whatIDid: [
+      "Listed the services, countries and visitor questions, and planned the sections around them.",
+      "Designed a clean, responsive layout for mobile and desktop.",
+      "Added SEO basics: a clear page title, meta description with local keywords (Pehowa), and a canonical link.",
+      "Added a social share preview image (1200 x 630) so the link looks good when shared.",
+      "Uploaded the code to GitHub and deployed the website on Vercel.",
+    ],
+    difficulties: [
+      {
+        problem:
+          "Many services and countries could make the page look crowded.",
+        solution:
+          "I grouped them into clear sections with short text.",
+      },
+      {
+        problem:
+          "Most visitors would open the website on a phone.",
+        solution:
+          "I tested small screens and adjusted the layout.",
+      },
+      {
+        problem:
+          "The website needed to appear in local searches.",
+        solution:
+          "I wrote the title and description with the service and the city name.",
+      },
+      {
+        problem:
+          "The shared link looked plain on WhatsApp and social media.",
+        solution:
+          "I added an Open Graph title, description and image.",
+      },
+    ],
+    learned: [
+      "Start from the visitor: what services, which countries, and how to contact.",
+      "SEO basics like title and description matter a lot for a local business.",
+      "Design for mobile first, because most visitors use phones.",
+      "GitHub with Vercel makes updating a live website quick and simple.",
+    ],
   },
 ];
 
