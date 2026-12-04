@@ -10,6 +10,7 @@ const MENU = [
   ["Skills","/admin/skills","🛠"],
   ["Learning","/admin/learning","📚"],
   ["Projects","/admin/projects","🚀"],
+  ["Blog","/admin/blog","📝"],
   ["Contact","/admin/contact","✉️"],
   ["Messages","/admin/messages","💬"],
   ["Theme & Colors","/admin/theme","🎨"],

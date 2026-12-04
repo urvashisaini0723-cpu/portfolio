@@ -161,3 +161,15 @@ body {
     transform: none;
   }
 }
+
+/* ---- rendered blog markdown content ---- */
+.blog-content{font-family:var(--font-body);color:var(--color-ink);line-height:1.75;font-size:1.02rem}
+.blog-content h2{font-family:var(--font-display);font-size:1.9rem;font-weight:800;margin:2rem 0 .75rem;letter-spacing:-.01em}
+.blog-content h3{font-family:var(--font-display);font-size:1.4rem;font-weight:700;margin:1.5rem 0 .5rem}
+.blog-content p{margin:.9rem 0}
+.blog-content ul,.blog-content ol{margin:.9rem 0;padding-left:1.4rem}
+.blog-content li{margin:.35rem 0}
+.blog-content a{color:var(--color-accent-deep);text-decoration:underline}
+.blog-content code{background:var(--color-accent-soft);padding:.1rem .35rem;border-radius:5px;font-size:.9em}
+.blog-content img.blog-inline-img{max-width:100%;border-radius:10px;margin:1.2rem 0;display:block}
+.blog-content strong{font-weight:700}

@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { handleContactRequest } from "./contactHandler.js";
+import { handleBlogAgentRequest } from "./blogAgentHandler.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const DIST_DIR = resolve(process.cwd(), "dist");
@@ -78,7 +79,12 @@ async function serveStatic(req, res, pathname) {
       send(res, 404, "Not found");
       return;
     }
-    filePath = resolve(DIST_DIR, "index.html");
+    // Admin panel is a separate SPA mounted at /admin.
+    if (decoded === "/admin" || decoded.startsWith("/admin/")) {
+      filePath = resolve(DIST_DIR, "admin", "index.html");
+    } else {
+      filePath = resolve(DIST_DIR, "index.html");
+    }
     try {
       fileStat = await stat(filePath);
     } catch {
@@ -132,6 +138,11 @@ const server = createServer(async (req, res) => {
 
   if (pathname === "/api/contact") {
     await handleContactRequest(req, res);
+    return;
+  }
+
+  if (pathname === "/api/blog-agent") {
+    await handleBlogAgentRequest(req, res);
     return;
   }
 

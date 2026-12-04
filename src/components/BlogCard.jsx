@@ -1,6 +1,13 @@
-import { BLOG_POSTS } from "../data/content.js";
+import { BLOG_PLACEHOLDER_IMAGE } from "../data/blog.js";
 
-export default function BlogCard() {
+// `posts` are normalized + already filtered (publicly visible). Sorted latest first.
+export default function BlogCard({ posts = [] }) {
+  const sorted = [...posts].sort((a, b) => {
+    const da = new Date(a.publishedAt || a.date || 0).getTime() || 0;
+    const db = new Date(b.publishedAt || b.date || 0).getTime() || 0;
+    return db - da;
+  });
+
   return (
     <section id="blog" className="relative bg-(--color-ink) px-6 py-24">
       <div className="mx-auto max-w-6xl">
@@ -14,26 +21,25 @@ export default function BlogCard() {
         </div>
 
         <div className="blog-grid mt-16">
-          {BLOG_POSTS.map((post) => (
-            <a
-              key={post.id}
-              href={`/blog/${post.id}`}
-              className="blog-card block"
-            >
-              {/* Cover image */}
+          {sorted.length === 0 && (
+            <p className="font-body text-(--color-canvas)/70">No blogs yet.</p>
+          )}
+          {sorted.map((post) => (
+            <a key={post.id || post.slug} href={`/blog/${post.slug || post.id}`} className="blog-card block">
               <img
                 className="blog-card__image"
-                src={post.cover}
-                alt={`${post.title} cover`}
+                src={post.cover || BLOG_PLACEHOLDER_IMAGE}
+                alt={post.coverAlt || `${post.title} cover`}
                 loading="lazy"
+                onError={(e) => { e.currentTarget.src = BLOG_PLACEHOLDER_IMAGE; }}
               />
               <div className="blog-card__body">
-                <span className="blog-card__tag">{post.type}</span>
+                <span className="blog-card__tag">{post.category || post.type}</span>
                 <h3 className="blog-card__title">{post.title}</h3>
-                <p className="blog-card__text">{post.desc}</p>
+                <p className="blog-card__text">{post.excerpt || post.desc}</p>
               </div>
               <div className="blog-card__footer">
-                <span className="blog-card__date">{post.date}</span>
+                <span className="blog-card__date">{post.date || post.publishedAt || ""}{post.readingTime ? ` · ${post.readingTime}` : ""}</span>
                 <span className="blog-card__more">Read More ↗</span>
               </div>
             </a>

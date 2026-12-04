@@ -76,6 +76,12 @@ portfolio/
 | `npm start` | Serve `dist/` + `/api/contact` (Node server) |
 | `npm run test:email` | Send Brevo test email |
 
+## Blog + Blog Agent
+- Public `/blog` reads Supabase `site_content.BLOG_POSTS`, fallback `BLOG_POSTS`.
+- Admin `/admin/blog`: add/edit blogs, image upload (Supabase Storage `blog-images`, only URL saved), publish gating.
+- AI Blog Agent `/api/blog-agent` (`server/blogAgent*.js`), guide `docs/Blog_Agent_Fields_Guide.docx`.
+- Server env (not `VITE_`): `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`. SQL: `supabase/migrations/20261204_blog_agent.sql`.
+
 ## Environment Variables
 
 Server-side (Render) — never prefix with `VITE_`:

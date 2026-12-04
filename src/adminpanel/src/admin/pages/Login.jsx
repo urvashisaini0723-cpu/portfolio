@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "../../lib/supabase.js";
+import { supabase, supabaseConfigError } from "../../lib/supabase.js";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -12,7 +12,7 @@ export default function Login() {
 
   async function submit(e) {
     e.preventDefault();
-    if (!supabase) { setError("Supabase not configured."); return; }
+    if (!supabase) { setError(`Supabase not configured. ${supabaseConfigError || ""}`.trim()); return; }
     setLoading(true); setError("");
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);

@@ -189,3 +189,29 @@ the production domain changes.
   in social previews.
 - The Vercel project needs a GitHub login connection before it can auto-deploy
   from the repository; until then use `vercel --prod`.
+
+## Blog + Blog Agent (admin)
+
+- Public: `/blog` + `/blog/:slug`. Posts are read from Supabase `site_content`
+  (id `main`, key `BLOG_POSTS`); falls back to `src/data/content.js` `BLOG_POSTS`.
+  Drafts are hidden; Scheduled posts appear when their time passes. Per-page SEO
+  (meta title/description, canonical, OG, noindex, JSON-LD) is applied automatically.
+- Admin: `/admin` → **Blog** (`/admin/blog`). Add/edit your own blogs; **upload
+  images** (JPG/PNG/WEBP, auto-shrunk <300 KB → Supabase Storage `blog-images`)
+  or paste a `https://` image link; **only the URL is stored, never the image**.
+  Publishing is locked until the Part-6 SEO checklist is green **and** "Facts
+  Checked" is ticked. Status: Draft / Scheduled / Published.
+- **Blog Agent** (AI): every field from `docs/Blog_Agent_Fields_Guide.docx`
+  (`docs/Blog_Agent_Fields_Guide.extracted.txt`). Buttons: **Generate Outline** →
+  approve → **Write Full Blog**, **Fill SEO Fields**, **↻ Regenerate** per field,
+  **Check My Blog** + live SEO score. Rules enforced: never invent facts/links;
+  every number → **Facts to Check**; one language; keyword placement; lengths;
+  H2→H3; 3–5 FAQs; 2–3 internal links to real published blogs only; **always
+  Draft, never publishes**; writer checks everything.
+- AI backend: `POST /api/blog-agent` (Vercel `api/blog-agent.js`, Node
+  `/api/blog-agent`, Vite dev middleware). OpenAI-compatible provider.
+  Server-side env (never `VITE_`): `LLM_API_KEY` (or `BLOG_AGENT_API_KEY` /
+  `OPENAI_API_KEY`), `LLM_BASE_URL`, `LLM_MODEL`. Without a key the agent shows
+  a clear message; manual editing + local **Check My Blog** still work.
+- Database/storage setup: `supabase/migrations/20261204_blog_agent.sql`.
+- Optional: `VITE_SITE_URL` (canonical base), `VITE_SUPABASE_STORAGE_BUCKET`.
