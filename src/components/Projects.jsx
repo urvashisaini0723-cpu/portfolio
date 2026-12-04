@@ -35,6 +35,14 @@ export default function Projects() {
               <h3 className="font-display mt-4 text-4xl font-extrabold text-(--color-ink)">
                 {project.name}
               </h3>
+              {project.image && (
+                <img
+                  src={project.image}
+                  alt={`${project.name} preview`}
+                  loading="lazy"
+                  className="mt-4 w-full rounded-sm object-cover bg-(--color-accent-soft)"
+                />
+              )}
               <p className="mt-3 font-body text-(--color-ink)/75">
                 {project.desc}
               </p>

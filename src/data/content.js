@@ -116,7 +116,7 @@ export const PROJECTS = [
   {
     name: "Burger Rush",
     type: "Web-Based Game",
-    image: "/img/burger-rush.webp",
+    image: "/img/burger-rush-game.jpeg",
     url: "https://burger-rush-1.ai.studio",
     label: "burger-rush-1.ai.studio",
     desc: "An interactive browser-based game featuring engaging gameplay and a responsive user interface.",
@@ -135,7 +135,7 @@ export const BLOG_POSTS = [
   {
     id: "burger-rush-blog",
     title: "Burger Rush: How I Built a Browser Game with AI",
-    cover: "/img/burger-rush.webp",
+    cover: "/img/burger-rush-game.jpeg",
     type: "Game Development",
     date: "30 Nov 2026",
     desc: "Google AI Studio me bana ek fast-paced burger game.",
