@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
     }
   }
   // Server-side Blog Agent keys (never exposed to the browser bundle).
-  for (const key of ["LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "BLOG_AGENT_API_KEY", "BLOG_AGENT_BASE_URL", "BLOG_AGENT_MODEL", "OPENAI_API_KEY", "OPENAI_BASE_URL"]) {
+  for (const key of ["LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "BLOG_AGENT_API_KEY", "BLOG_AGENT_BASE_URL", "BLOG_AGENT_MODEL", "OPENAI_API_KEY", "OPENAI_BASE_URL", "PIXABAY_API_KEY", "BLOG_AGENT_PIXABAY_API_KEY"]) {
     if (env[key] && !process.env[key]) process.env[key] = env[key];
   }
 

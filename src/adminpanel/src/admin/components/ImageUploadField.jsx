@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { supabase } from "../../lib/supabase.js";
+import { blogAgentRequest } from "../../lib/blogAgentClient.js";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 300 * 1024; // guide: under 300 KB
@@ -96,6 +97,9 @@ export default function ImageUploadField({
   const [note, setNote] = useState("");
   const [urlDraft, setUrlDraft] = useState("");
   const [previewBroken, setPreviewBroken] = useState(false);
+  const [pixaQuery, setPixaQuery] = useState("");
+  const [pixaBusy, setPixaBusy] = useState(false);
+  const [pixaError, setPixaError] = useState("");
 
   async function handleFile(event) {
     const file = event.target.files?.[0];
@@ -158,6 +162,29 @@ export default function ImageUploadField({
     setNote(`Image link verified ✓ (${check.width}×${check.height}). Only the link is saved, image is not stored.`);
   }
 
+  /* Option: find a free image on Pixabay (server-side key; only URL saved). */
+  async function findPixabayImage() {
+    const query = pixaQuery.trim() || urlDraft.trim();
+    setPixaError("");
+    setNote("");
+    if (!query) { setPixaError("Pixabay ke liye koi keyword likho."); return; }
+    setPixaBusy(true);
+    try {
+      const res = await blogAgentRequest("find-image", { query, perPage: 8 });
+      if (!res.ok) { setPixaError(res.error || "Pixabay search failed."); return; }
+      const images = res.data?.images || [];
+      const pick = images[0];
+      if (!pick) { setPixaError("Koi image nahi mila. Dusra keyword try karo."); return; }
+      onChange?.(pick.largeImageUrl || pick.imageUrl);
+      setPreviewBroken(false);
+      setNote(`Pixabay image set ✓ (${pick.author ? "by " + pick.author + ", " : ""}free license). Only the link is saved.`);
+    } catch (e) {
+      setPixaError(e.message || "Pixabay search failed.");
+    } finally {
+      setPixaBusy(false);
+    }
+  }
+
   return (
     <div className="field field-full image-upload-field">
       {label && <span className="field-label">{label}</span>}
@@ -195,7 +222,22 @@ export default function ImageUploadField({
         <span className="field-hint">JPG / PNG / WEBP. Auto-shrunk under 300 KB → Supabase Storage. Only the link is saved.</span>
       </div>
 
-      {/* Option 2: Paste image link */}
+      {/* Option 2: Find free image on Pixabay (server-side key; only URL saved) */}
+      <div className="image-option image-paste">
+        <input
+          type="text"
+          value={pixaQuery}
+          onChange={(e) => setPixaQuery(e.target.value)}
+          placeholder="Pixabay keyword, e.g. portfolio, coding…"
+          disabled={disabled || pixaBusy}
+        />
+        <button type="button" className="btn-ghost" disabled={disabled || pixaBusy || !(pixaQuery.trim() || urlDraft.trim())} onClick={findPixabayImage}>
+          {pixaBusy ? "Searching…" : "Find image on Pixabay"}
+        </button>
+        {pixaError && <p className="status-err">{pixaError}</p>}
+      </div>
+
+      {/* Option 3: Paste image link */}
       <div className="image-option image-paste">
         <input
           type="url"

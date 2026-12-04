@@ -8,8 +8,13 @@ import {
   callLLMJson,
   isAgentConfigured,
 } from "./blogAgent.js";
+import { searchPixabayImages } from "./pixabay.js";
 
-const VALID_ACTIONS = new Set(Object.keys(ACTION_INSTRUCTIONS));
+// Image search action — NOT an LLM action; does NOT require LLM key.
+// Pixabay key is read server-side and never returned.
+export const FIND_IMAGE_ACTION = "find-image";
+
+const VALID_ACTIONS = new Set([...Object.keys(ACTION_INSTRUCTIONS), FIND_IMAGE_ACTION]);
 const MAX_BODY_BYTES = 256 * 1024;
 
 // Simple per-IP rate limit (in-memory; per serverless instance).
@@ -109,6 +114,26 @@ export async function handleBlogAgentRequest(req, res, opts = {}) {
   const action = body.action;
   if (!VALID_ACTIONS.has(action)) {
     sendJson(res, 400, { ok: false, error: `Unknown action. Use one of: ${[...VALID_ACTIONS].join(", ")}` });
+    return;
+  }
+
+  // "find-image": Pixabay free-image search. No LLM key required.
+  // Pixabay key stays server-side; only safe image metadata is returned.
+  if (action === FIND_IMAGE_ACTION) {
+    try {
+      const query = body.query || body.focusKeyword || body.topic || body.title || "";
+      const images = await searchPixabayImages(query, opts.env || process.env, opts.fetchImpl || fetch, {
+        perPage: body.perPage,
+        orientation: body.orientation,
+        lang: body.lang,
+        category: body.category,
+        minWidth: body.minWidth,
+      });
+      sendJson(res, 200, { ok: true, data: { images, count: images.length } });
+    } catch (e) {
+      const status = e.code === "PIXABAY_NOT_CONFIGURED" ? 503 : 502;
+      sendJson(res, status, { ok: false, code: e.code || "PIXABAY_ERROR", error: e.message });
+    }
     return;
   }
 

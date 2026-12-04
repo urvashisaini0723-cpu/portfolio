@@ -13,10 +13,19 @@
 
 import { BLOG_AGENT_GUIDE_TEXT } from "./blogAgentGuide.js";
 
+// Groq is OpenAI-compatible. Groq keys start with "gsk_".
+// We auto-pick Groq base + model when no explicit LLM_BASE_URL / LLM_MODEL is set.
+// Verify available models for your key: GET {GROQ_BASE_URL}/models. Override LLM_MODEL.
+export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+export const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+
 export function llmConfig(env = process.env) {
   const apiKey = env.BLOG_AGENT_API_KEY || env.LLM_API_KEY || env.OPENAI_API_KEY || "";
-  const baseUrl = (env.BLOG_AGENT_BASE_URL || env.LLM_BASE_URL || env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
-  const model = env.BLOG_AGENT_MODEL || env.LLM_MODEL || "gpt-4o-mini";
+  const explicitBaseUrl = env.BLOG_AGENT_BASE_URL || env.LLM_BASE_URL || env.OPENAI_BASE_URL || "";
+  const explicitModel = env.BLOG_AGENT_MODEL || env.LLM_MODEL || "";
+  const isGroq = /^gsk_/.test(apiKey) || /groq/i.test(explicitBaseUrl);
+  const baseUrl = (explicitBaseUrl || (isGroq ? GROQ_BASE_URL : "https://api.openai.com/v1")).replace(/\/+$/, "");
+  const model = explicitModel || (isGroq ? GROQ_DEFAULT_MODEL : "gpt-4o-mini");
   return { apiKey, baseUrl, model };
 }
 
