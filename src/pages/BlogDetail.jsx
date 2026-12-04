@@ -61,7 +61,7 @@ export default function BlogDetail() {
       <img
         src={post.cover || BLOG_PLACEHOLDER_IMAGE}
         alt={post.coverAlt || `${post.title} cover`}
-        className="w-full h-64 object-cover rounded-md mb-8 bg-(--color-accent-soft)"
+        className="w-full h-auto object-contain rounded-md mb-8 bg-(--color-accent-soft)"
         loading="lazy"
         onError={(e) => { e.currentTarget.src = BLOG_PLACEHOLDER_IMAGE; }}
       />
