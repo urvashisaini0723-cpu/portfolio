@@ -22,17 +22,39 @@ export default function Login() {
 
   return (
     <div className="admin-login">
-      <form onSubmit={submit} className="admin-login-card">
-        <h1>urvashi* Admin</h1>
-        <p>Sign in to manage your portfolio</p>
-        <input type="email" placeholder="Email" value={email} onChange={(e)=>setEmail(e.target.value)} required />
-        <div className="pw-wrap">
-          <input type={show?"text":"password"} placeholder="Password" value={password} onChange={(e)=>setPassword(e.target.value)} required />
-          <button type="button" onClick={()=>setShow(!show)}>{show?"Hide":"Show"}</button>
+      {/* Split-screen: form side + portfolio image side */}
+      <section className="admin-login-form-side">
+        <form onSubmit={submit} className="admin-login-card">
+          <div className="admin-login-brand">
+            <span className="admin-login-mark" aria-hidden="true">urvashi*</span>
+            <h1>Admin</h1>
+          </div>
+          <p className="admin-login-sub">Sign in to manage your portfolio</p>
+
+          <label className="admin-login-label" htmlFor="admin-email">Email</label>
+          <input id="admin-email" type="email" placeholder="you@example.com" value={email} onChange={(e)=>setEmail(e.target.value)} required autoComplete="email" />
+
+          <label className="admin-login-label" htmlFor="admin-password">Password</label>
+          <div className="pw-wrap">
+            <input id="admin-password" type={show?"text":"password"} placeholder="Password" value={password} onChange={(e)=>setPassword(e.target.value)} required autoComplete="current-password" />
+            <button type="button" className="admin-login-show" onClick={()=>setShow(!show)}>{show?"Hide":"Show"}</button>
+          </div>
+
+          {error && <div className="admin-error" role="alert">{error}</div>}
+          <button type="submit" className="admin-login-submit" disabled={loading}>{loading?"Signing in…":"Sign in"}</button>
+        </form>
+      </section>
+
+      <section
+        className="admin-login-art"
+        style={{ backgroundImage: `linear-gradient(135deg, rgba(43,26,46,.55), rgba(43,26,46,.25)), url(${import.meta.env.BASE_URL}img/urvashi.webp)` }}
+        aria-hidden="true"
+      >
+        <div className="admin-login-art-inner">
+          <span className="admin-login-art-tag">Portfolio Admin</span>
+          <p>Manage blogs, pages &amp; content.</p>
         </div>
-        {error && <div className="admin-error">{error}</div>}
-        <button type="submit" disabled={loading}>{loading?"Signing in…":"Sign in"}</button>
-      </form>
+      </section>
     </div>
   );
 }
