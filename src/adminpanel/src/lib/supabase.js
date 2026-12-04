@@ -7,10 +7,18 @@ function clean(value) {
   return typeof value === "string" ? value.trim().replace(/^["']|["']$/g, "").trim() : "";
 }
 
-const url = clean(import.meta.env.VITE_SUPABASE_URL);
+// Browser-safe fallbacks (public project URL + publishable/anon key) so the
+// admin works even when hosting env vars are not set. These are NOT secrets —
+// they ship to the browser anyway. Hosting env vars take precedence.
+// A secret/service_role key must NEVER be placed here.
+const FALLBACK_SUPABASE_URL = "https://fldshugwnrujjlxnnexu.supabase.co";
+const FALLBACK_SUPABASE_KEY = "sb_publishable_WEGVbHoFz_VfdVYu7SaswA_ZN2_E6We";
+
+const url = clean(import.meta.env.VITE_SUPABASE_URL) || FALLBACK_SUPABASE_URL;
 const key =
   clean(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) ||
-  clean(import.meta.env.VITE_SUPABASE_ANON_KEY);
+  clean(import.meta.env.VITE_SUPABASE_ANON_KEY) ||
+  FALLBACK_SUPABASE_KEY;
 
 export const supabase = url && key ? createClient(url, key) : null;
 export const isSupabaseReady = () => !!supabase;
