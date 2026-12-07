@@ -16,8 +16,9 @@ import { BLOG_AGENT_GUIDE_TEXT } from "./blogAgentGuide.js";
 // Groq is OpenAI-compatible. Groq keys start with "gsk_".
 // We auto-pick Groq base + model when no explicit LLM_BASE_URL / LLM_MODEL is set.
 // Verify available models for your key: GET {GROQ_BASE_URL}/models. Override LLM_MODEL.
+// (llama-3.3-70b-versatile is used only if your key has it; otherwise gpt-oss-120b.)
 export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-export const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+export const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 export function llmConfig(env = process.env) {
   const apiKey = env.BLOG_AGENT_API_KEY || env.LLM_API_KEY || env.OPENAI_API_KEY || "";
@@ -131,6 +132,10 @@ export async function callLLMJson({ system, user, env = process.env, fetchImpl =
     throw err;
   }
 
+  // Groq's gpt-oss models are reasoning models. JSON mode can fail with
+  // `max completion tokens reached before generating a valid document` unless
+  // reasoning is kept short and enough completion space is reserved.
+  const isGroqGptOss = /groq/i.test(baseUrl) && /gpt-oss/i.test(model);
   const body = {
     model,
     temperature: 0.4,
@@ -139,6 +144,9 @@ export async function callLLMJson({ system, user, env = process.env, fetchImpl =
       { role: "user", content: user },
     ],
     response_format: { type: "json_object" },
+    ...(isGroqGptOss
+      ? { reasoning_effort: "low", max_completion_tokens: 8192 }
+      : {}),
   };
 
   let res;

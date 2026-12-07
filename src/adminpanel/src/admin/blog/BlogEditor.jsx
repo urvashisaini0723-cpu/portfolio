@@ -68,6 +68,7 @@ export default function BlogEditor({
   }
 
   const seo = runBlogChecklist(post, { publishedSlugs, selfSlug: post.slug });
+  const failedChecks = seo.checks.filter((c) => !c.ok);
   const words = countWords(post.content);
   const readingTime = computeReadingTime(post.content);
   const canonical = `${BLOG_SITE_URL}/blog/${post.slug || slugify(post.title)}`;
@@ -273,16 +274,46 @@ export default function BlogEditor({
         <button
           type="button"
           className="btn-primary"
-          onClick={onPublish}
+          onClick={() => onPublish?.({ force: false })}
           disabled={!canSave || saving || !seo.canPublish}
-          title={seo.canPublish ? "Publish" : "Publish locked — saare checks green + Facts Checked tick karein"}
+          title={seo.canPublish ? "Publish checked blog" : "Publish locked — saare checks green + Facts Checked tick karein"}
         >
           {saving === "publish" ? "Publishing…" : "Publish"}
         </button>
+        {!seo.canPublish && (
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => onPublish?.({ force: true })}
+            disabled={!canSave || saving}
+            title="Publish current changes even if checklist items are pending"
+          >
+            {saving === "publish" ? "Publishing…" : "Publish anyway"}
+          </button>
+        )}
         {onDelete && <button type="button" className="btn-ghost danger" onClick={onDelete} disabled={!canSave || saving}>Delete</button>}
         {status && <span className={status.type === "ok" ? "status-ok" : "status-err"}>{status.text}</span>}
       </div>
-      {!seo.canPublish && <p className="field-hint">Publish locked. SEO Score {seo.score}/100 — har check green + Facts Checked tick karein. Neeche "Check My Blog · SEO Score" dekhein.</p>}
+      {!seo.canPublish && (
+        <div className="field-hint" style={{ marginTop: ".5rem" }}>
+          <p style={{ margin: "0 0 .35rem" }}>
+            Publish locked. SEO Score {seo.score}/100 — har check green + Facts Checked tick karein. Neeche "Check My Blog · SEO Score" dekhein.
+          </p>
+          {failedChecks.length > 0 && (
+            <ul className="seo-list" style={{ margin: ".35rem 0" }}>
+              {failedChecks.map((c) => (
+                <li key={c.id} className="fail">
+                  <span className="seo-dot" aria-hidden="true">✕</span>
+                  <span>{c.label}{c.detail ? ` — ${c.detail}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p style={{ margin: ".35rem 0 0" }}>
+            Current changes urgently publish karne hain toh <strong>Publish anyway</strong> use karein; pending checks baad mein complete karein.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -65,7 +65,7 @@ function readBody(req) {
   });
 }
 
-function buildUserPrompt(action, body) {
+function buildUserPrompt(action, body, env = process.env) {
   const instruction = ACTION_INSTRUCTIONS[action];
   const context = {
     action,
@@ -82,6 +82,8 @@ function buildUserPrompt(action, body) {
     currentValue: body.currentValue ?? null,
     outline: body.outline || null,
     approvedOutline: body.approvedOutline || null,
+    // Which blog this change targets (admin editing id/slug, or BLOG_ID env).
+    targetBlogId: body.targetBlogId || env.BLOG_ID || "",
     // ONLY real published blogs; internal links must come from here.
     publishedBlogs: Array.isArray(body.publishedBlogs) ? body.publishedBlogs : [],
     existingTags: Array.isArray(body.existingTags) ? body.existingTags : [],
@@ -152,7 +154,7 @@ export async function handleBlogAgentRequest(req, res, opts = {}) {
   try {
     const data = await callLLMJson({
       system: BLOG_AGENT_SYSTEM_PROMPT,
-      user: buildUserPrompt(action, body),
+      user: buildUserPrompt(action, body, opts.env || process.env),
       env: opts.env,
       fetchImpl: opts.fetchImpl || fetch,
     });

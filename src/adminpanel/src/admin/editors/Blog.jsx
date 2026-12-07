@@ -149,10 +149,21 @@ export default function Blog() {
     finally { setSaving(""); }
   }
 
-  async function publish() {
+  async function publish(options = {}) {
     if (!editing || !canSave) return;
+    const force = options === true || options?.force === true;
     const seo = runBlogChecklist(editing, { publishedSlugs, selfSlug: editing.slug });
-    if (!seo.canPublish) { setStatus({ type: "err", text: "Publish locked. Saare SEO checks green karein + Facts Checked tick karein." }); return; }
+    if (!force && !seo.canPublish) {
+      const failedChecks = seo.checks
+        .filter((c) => !c.ok)
+        .map((c) => `${c.label}${c.detail ? ` (${c.detail})` : ""}`)
+        .join("; ");
+      setStatus({
+        type: "err",
+        text: `Publish locked. Saare SEO checks green karein + Facts Checked tick karein.${failedChecks ? ` Pending: ${failedChecks}` : ""}`,
+      });
+      return;
+    }
     setSaving("publish"); setStatus(null);
     try {
       const finalized = autoFinalize(editing, { publishing: true });
@@ -161,7 +172,12 @@ export default function Blog() {
       await persist(list);
       setEditing(finalized);
       setIsNew(false);
-      setStatus({ type: "ok", text: "Published ✓ live site updated." });
+      setStatus({
+        type: "ok",
+        text: force && !seo.canPublish
+          ? "Published ✓ live site updated. Kuch checklist items abhi pending hain."
+          : "Published ✓ live site updated.",
+      });
     } catch (e) { setStatus({ type: "err", text: e.message }); }
     finally { setSaving(""); }
   }
