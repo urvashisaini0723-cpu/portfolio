@@ -64,16 +64,6 @@ export default function Projects() {
                 >
                   {project.playLabel || project.label} <span aria-hidden="true">↗</span>
                 </a>
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-(--color-ink)/30 px-5 py-2.5 font-body text-sm text-(--color-ink) transition hover:bg-(--color-ink)/10"
-                  >
-                    {project.githubLabel || "GitHub repo"} <span aria-hidden="true">↗</span>
-                  </a>
-                )}
               </div>
 
               {project.goal && (
