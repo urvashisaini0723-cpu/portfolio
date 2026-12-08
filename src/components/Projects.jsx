@@ -22,15 +22,6 @@ export default function Projects() {
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {visible.length === 0 && (
-            <p className="col-span-full font-body text-(--color-canvas)/70">
-              Game and website project details are in{" "}
-              <a href="/blog" className="font-extrabold text-(--color-canvas) hover:underline">
-                Blog
-              </a>
-              .
-            </p>
-          )}
           {visible.map((project, index) => (
             <article
               key={project.name}
