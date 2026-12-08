@@ -25,7 +25,12 @@ export default function BlogCard({ posts = [] }) {
             <p className="font-body text-(--color-canvas)/70">No blogs yet.</p>
           )}
           {sorted.map((post) => (
-            <a key={post.id || post.slug} href={`/blog/${post.slug || post.id}`} className="blog-card block">
+            <a
+              key={post.id || post.slug}
+              href={`/blog/${post.slug || post.id}`}
+              className="blog-card block"
+              aria-label={`Open ${post.title}`}
+            >
               <img
                 className="blog-card__image"
                 src={post.cover || BLOG_PLACEHOLDER_IMAGE}
@@ -34,13 +39,8 @@ export default function BlogCard({ posts = [] }) {
                 onError={(e) => { e.currentTarget.src = BLOG_PLACEHOLDER_IMAGE; }}
               />
               <div className="blog-card__body">
-                <span className="blog-card__tag">{post.category || post.type}</span>
                 <h3 className="blog-card__title">{post.title}</h3>
                 <p className="blog-card__text">{post.excerpt || post.desc}</p>
-              </div>
-              <div className="blog-card__footer">
-                <span className="blog-card__date">{post.date || post.publishedAt || ""}{post.readingTime ? ` · ${post.readingTime}` : ""}</span>
-                <span className="blog-card__more">Read More ↗</span>
               </div>
             </a>
           ))}
