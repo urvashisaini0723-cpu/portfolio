@@ -33,15 +33,30 @@ export default function Projects() {
                 {project.type}
               </span>
               <h3 className="font-display mt-4 text-4xl font-extrabold text-(--color-ink)">
-                {project.name}
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition hover:underline"
+                >
+                  {project.name}
+                </a>
               </h3>
               {project.image && (
-                <img
-                  src={project.image}
-                  alt={`${project.name} preview`}
-                  loading="lazy"
-                  className="mt-4 h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
-                />
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 block"
+                  aria-label={`Open ${project.name}`}
+                >
+                  <img
+                    src={project.image}
+                    alt={`${project.name} preview`}
+                    loading="lazy"
+                    className="h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
+                  />
+                </a>
               )}
               {project.desc && (
                 <p className="mt-3 font-body text-(--color-ink)/75">
@@ -54,17 +69,6 @@ export default function Projects() {
                   <span className="font-extrabold text-(--color-ink)">Built with</span> {project.builtWith}
                 </p>
               )}
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-(--color-accent-deep) px-5 py-2.5 font-body text-sm text-(--color-canvas) transition hover:brightness-125"
-                >
-                  {project.playLabel || project.label} <span aria-hidden="true">↗</span>
-                </a>
-              </div>
 
               {project.goal && (
                 <div className="mt-4">

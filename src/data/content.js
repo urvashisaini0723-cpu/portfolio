@@ -118,18 +118,14 @@ export const PROJECTS = [
     type: "Web-Based Game",
     image: "/img/burger-rush-game.jpeg",
     url: "https://burger-rush-1.ai.studio",
-    label: "burger-rush-1.ai.studio",
     desc: "How I built a fast-paced browser game using Google AI Studio",
-    playLabel: "Play the game",
   },
   {
     name: "Fly High Consultancy",
     type: "Website",
     image: "/img/fly-high-consultancy.jpeg",
     url: "https://fly-high-consultancy.vercel.app",
-    label: "fly-high-consultancy.vercel.app",
     desc: "How I built a responsive website for a study abroad and visa consultancy",
-    playLabel: "Visit the website",
   },
 ];
 
