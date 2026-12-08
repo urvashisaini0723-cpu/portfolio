@@ -37,7 +37,6 @@ export default function Projects() {
                   href={project.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="transition hover:underline"
                 >
                   {project.name}
                 </a>
