@@ -46,14 +46,14 @@ export default function Projects() {
                   href={project.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-4 block"
+                  className="block"
                   aria-label={`Open ${project.name}`}
                 >
                   <img
                     src={project.image}
                     alt={`${project.name} preview`}
                     loading="lazy"
-                    className="h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
+                    className="mt-4 h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
                   />
                 </a>
               )}
