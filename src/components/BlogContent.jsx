@@ -54,8 +54,9 @@ function renderBlocks(md) {
   return html.join("\n");
 }
 
-export default function BlogContent({ markdown = "", className = "" }) {
+export default function BlogContent({ markdown = "", className = "", fontSize = "" }) {
   const ref = useRef(null);
+  const size = /^\d{2}$/.test(String(fontSize)) ? `${fontSize}px` : undefined;
 
   useEffect(() => {
     const root = ref.current;
@@ -77,6 +78,7 @@ export default function BlogContent({ markdown = "", className = "" }) {
     <div
       ref={ref}
       className={`blog-content ${className}`}
+      style={size ? { fontSize: size } : undefined}
       // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: renderBlocks(markdown) }}
     />

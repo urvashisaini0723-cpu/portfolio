@@ -26,13 +26,34 @@ export const BLOG_CATEGORIES = [
   "Other",
 ];
 
-// Language options (guide field 4: one language per blog, dropdown).
+// Language options (kept for old posts; the simplified editor does not ask).
 export const BLOG_LANGUAGES = ["English", "Hindi", "Hinglish"];
 
-// Blog status (guide field 19).
+// Blog status (Draft / Published; Scheduled kept for old posts).
 export const BLOG_STATUSES = ["Draft", "Scheduled", "Published"];
 
 export const BLOG_AUTHOR_DEFAULT = "Urvashi Saini";
+
+// Reader font size for the public blog content.
+export const BLOG_FONT_SIZES = [
+  { value: "16", label: "Small — 16px" },
+  { value: "18", label: "Normal — 18px" },
+  { value: "20", label: "Large — 20px" },
+  { value: "22", label: "Extra large — 22px" },
+];
+export const DEFAULT_BLOG_FONT_SIZE = "18";
+
+// Field limits shown as live counters in the admin editor.
+export const BLOG_LIMITS = {
+  title: { min: 3, max: 100 },
+  slug: { min: 3, max: 80 },
+  author: { max: 60 },
+  metaTitle: { max: 60 },
+  metaDescription: { max: 160, recommendMin: 120 },
+  tags: { max: 8, itemMax: 30 },
+  faqs: { max: 8, questionMax: 200, answerMax: 1000 },
+  content: { minChars: 100, maxChars: 50000, maxWords: 5000 },
+};
 
 /* ------------------------------------------------------------------ */
 /* Text helpers                                                        */
@@ -113,6 +134,7 @@ export function emptyBlogPost() {
     coverAlt: "",
     coverImageUrl: "", // alias source for `cover` when pasting a link
     content: "",
+    fontSize: DEFAULT_BLOG_FONT_SIZE,
     faqs: [],
     internalLinks: [],
     factsToCheck: [],
@@ -189,6 +211,9 @@ export function normalizeBlogPost(raw = {}) {
     coverAlt: asString(raw.coverAlt),
     coverImageUrl: asString(raw.coverImageUrl) || cover,
     content,
+    fontSize: BLOG_FONT_SIZES.some((size) => size.value === String(raw.fontSize))
+      ? String(raw.fontSize)
+      : DEFAULT_BLOG_FONT_SIZE,
     faqs,
     internalLinks,
     factsToCheck,
@@ -218,6 +243,82 @@ export function normalizeBlogPost(raw = {}) {
     instructions: asArray(raw.instructions),
     difficulties: asArray(raw.difficulties),
     learnings: asArray(raw.learnings),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Publish validation + field limits                                   */
+/* ------------------------------------------------------------------ */
+
+export function validateBlogPost(post = {}, opts = {}) {
+  const errors = {};
+  const title = String(post.title || "").trim();
+  const slug = String(post.slug || "").trim();
+  const content = String(post.content || "");
+  const metaTitle = String(post.metaTitle || "").trim();
+  const metaDescription = String(post.metaDescription || "").trim();
+  const author = String(post.author || "").trim();
+  const tags = Array.isArray(post.tags) ? post.tags : [];
+  const faqs = Array.isArray(post.faqs) ? post.faqs : [];
+  const takenSlugs = new Set((opts.takenSlugs || []).filter(Boolean));
+
+  if (!title) errors.title = "Title likhein.";
+  else if (title.length < BLOG_LIMITS.title.min) errors.title = `Title kam se kam ${BLOG_LIMITS.title.min} characters ka ho.`;
+  else if (title.length > BLOG_LIMITS.title.max) errors.title = `Title ${BLOG_LIMITS.title.max} characters se zyada nahi ho sakta.`;
+
+  if (!slug) errors.slug = "Slug likhein (title se auto ban jata hai).";
+  else if (slug.length < BLOG_LIMITS.slug.min || slug.length > BLOG_LIMITS.slug.max) {
+    errors.slug = `Slug ${BLOG_LIMITS.slug.min}–${BLOG_LIMITS.slug.max} characters ka rakhein.`;
+  } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    errors.slug = "Slug mein sirf small letters, numbers aur hyphens (-) chalte hain.";
+  } else if (takenSlugs.has(slug)) {
+    errors.slug = "Ye slug pehle se use ho raha hai. Thoda alag slug rakhein.";
+  }
+
+  if (author.length > BLOG_LIMITS.author.max) {
+    errors.author = `Author name ${BLOG_LIMITS.author.max} characters se chhota rakhein.`;
+  }
+
+  if (metaTitle.length > BLOG_LIMITS.metaTitle.max) {
+    errors.metaTitle = `Meta title max ${BLOG_LIMITS.metaTitle.max} characters.`;
+  }
+  if (metaDescription.length > BLOG_LIMITS.metaDescription.max) {
+    errors.metaDescription = `Meta description max ${BLOG_LIMITS.metaDescription.max} characters.`;
+  }
+
+  if (tags.length > BLOG_LIMITS.tags.max) {
+    errors.tags = `Max ${BLOG_LIMITS.tags.max} tags allowed hain.`;
+  } else if (tags.some((tag) => String(tag || "").trim().length > BLOG_LIMITS.tags.itemMax)) {
+    errors.tags = `Har tag ${BLOG_LIMITS.tags.itemMax} characters se chhota ho.`;
+  }
+
+  if (faqs.length > BLOG_LIMITS.faqs.max) {
+    errors.faqs = `Max ${BLOG_LIMITS.faqs.max} FAQs allowed hain.`;
+  } else if (faqs.some((f) => {
+    const q = String(f?.question || "").trim();
+    const a = String(f?.answer || "").trim();
+    return !q || !a || q.length > BLOG_LIMITS.faqs.questionMax || a.length > BLOG_LIMITS.faqs.answerMax;
+  })) {
+    errors.faqs = "Har FAQ ka question + answer bharein (limits ke andar).";
+  }
+
+  if (content.trim().length < BLOG_LIMITS.content.minChars) {
+    errors.content = `Blog content kam se kam ${BLOG_LIMITS.content.minChars} characters ka ho.`;
+  } else if (content.length > BLOG_LIMITS.content.maxChars) {
+    errors.content = `Blog content max ${BLOG_LIMITS.content.maxChars.toLocaleString()} characters.`;
+  } else if (countWords(content) > BLOG_LIMITS.content.maxWords) {
+    errors.content = `Blog content max ${BLOG_LIMITS.content.maxWords.toLocaleString()} words.`;
+  }
+
+  const cover = String(post.cover || "").trim();
+  if (cover && !/^https:\/\//i.test(cover) && !cover.startsWith("/")) {
+    errors.cover = "Featured image ka link https:// se shuru hona chahiye (ya local /img/ path).";
+  }
+
+  return {
+    ok: Object.keys(errors).length === 0,
+    errors,
+    list: Object.values(errors),
   };
 }
 

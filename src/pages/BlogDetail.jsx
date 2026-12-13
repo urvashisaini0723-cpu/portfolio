@@ -89,7 +89,7 @@ export default function BlogDetail() {
       )}
 
       {/* ---- New-style guide blog ---- */}
-      {hasNewContent && <BlogContent markdown={post.content} />}
+      {hasNewContent && <BlogContent markdown={post.content} fontSize={post.fontSize} />}
 
       {/* tags */}
       {(post.tags || []).length > 0 && (

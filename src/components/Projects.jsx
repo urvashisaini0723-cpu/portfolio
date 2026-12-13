@@ -46,83 +46,17 @@ export default function Projects() {
                   href={project.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="block"
+                  className="mt-4 block"
                   aria-label={`Open ${project.name}`}
                 >
                   <img
                     src={project.image}
                     alt={`${project.name} preview`}
                     loading="lazy"
-                    className="mt-4 h-auto w-full rounded-sm object-contain bg-(--color-accent-soft)"
+                    className="aspect-[2/1] w-full rounded-sm bg-(--color-accent-soft) object-contain"
                   />
                 </a>
               )}
-              {project.desc && (
-                <p className="mt-3 font-body text-(--color-ink)/75">
-                  {project.desc}
-                </p>
-              )}
-
-              {project.builtWith && (
-                <p className="mt-3 font-body text-sm text-(--color-ink)/75">
-                  <span className="font-extrabold text-(--color-ink)">Built with</span> {project.builtWith}
-                </p>
-              )}
-
-              {project.goal && (
-                <div className="mt-4">
-                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">Goal</h4>
-                  <p className="mt-1 font-body text-(--color-ink)/75">{project.goal}</p>
-                </div>
-              )}
-
-              {project.whatIDid?.length > 0 && (
-                <div className="mt-4">
-                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">What I Did</h4>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 font-body text-(--color-ink)/75">
-                    {project.whatIDid.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {project.difficulties?.length > 0 && (
-                <div className="mt-4">
-                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">Difficulties and How I Solved Them</h4>
-                  <div className="mt-2 overflow-x-auto">
-                    <table className="w-full border-collapse font-body text-sm text-(--color-ink)/75">
-                      <thead>
-                        <tr className="border-b border-(--color-ink)/20 text-left">
-                          <th className="py-2 pr-4 font-extrabold text-(--color-ink)">Problem</th>
-                          <th className="py-2 font-extrabold text-(--color-ink)">Solution</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {project.difficulties.map((d) => (
-                          <tr key={d.problem} className="border-b border-(--color-ink)/10 align-top">
-                            <td className="py-2 pr-4">{d.problem}</td>
-                            <td className="py-2">{d.solution}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
-              {project.learned?.length > 0 && (
-                <div className="mt-4">
-                  <h4 className="font-display text-lg font-extrabold text-(--color-ink)">What I Learned</h4>
-                  <ul className="mt-2 list-disc space-y-1 pl-5 font-body text-(--color-ink)/75">
-                    {project.learned.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-
             </article>
           ))}
         </div>

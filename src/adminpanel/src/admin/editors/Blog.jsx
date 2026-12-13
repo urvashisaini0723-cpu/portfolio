@@ -3,16 +3,18 @@ import { supabase } from "../../lib/supabase.js";
 import { BLOG_POSTS } from "../../../../data/content.js";
 import {
   BLOG_AUTHOR_DEFAULT,
+  BLOG_LIMITS,
   BLOG_SITE_URL,
+  DEFAULT_BLOG_FONT_SIZE,
   computeReadingTime,
   countWords,
   emptyBlogPost,
   normalizeBlogPost,
   slugify,
+  stripMarkdown,
+  validateBlogPost,
 } from "../../../../data/blog.js";
-import { runBlogChecklist } from "../../../../data/blogSeoChecks.js";
 import BlogEditor from "../blog/BlogEditor.jsx";
-import SeoScore from "../blog/SeoScore.jsx";
 
 const CONTENT_KEY = "BLOG_POSTS";
 
@@ -31,13 +33,27 @@ async function writeSiteContent(content) {
 
 /* ---------------- defaults ---------------- */
 
-const STATIC_BASELINE = (Array.isArray(BLOG_POSTS) ? BLOG_POSTS : []).map((p) => normalizeBlogPost(p));
+const STATIC_BASELINE = (Array.isArray(BLOG_POSTS) ? BLOG_POSTS : []).map((post) => normalizeBlogPost(post));
+const DEFAULT_CATEGORY = "Web Development";
+
+function slugRoot(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(raw)) return raw;
+  return slugify(raw);
+}
 
 function uniqueSlug(base, taken) {
-  let slug = slugify(base) || `blog-${Date.now()}`;
-  let n = 2;
-  while (taken.has(slug)) slug = `${slugify(base)}-${n++}`;
+  const root = (slugRoot(base) || `blog-${Date.now()}`).slice(0, BLOG_LIMITS.slug.max - 4);
+  let slug = root;
+  let number = 2;
+  while (taken.has(slug)) slug = `${root}-${number++}`;
   return slug;
+}
+
+function cleanText(value, max = 0) {
+  const text = String(value || "").trim();
+  return max ? text.slice(0, max) : text;
 }
 
 /* ---------------- page ---------------- */
@@ -47,7 +63,7 @@ export default function Blog() {
   const [loadError, setLoadError] = useState("");
   const [posts, setPosts] = useState([]);
   const [savedContent, setSavedContent] = useState({});
-  const [editing, setEditing] = useState(null); // null | {...post}
+  const [editing, setEditing] = useState(null);
   const [isNew, setIsNew] = useState(false);
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState("");
@@ -59,26 +75,28 @@ export default function Blog() {
     let active = true;
     async function load() {
       if (!supabase) {
-        if (active) { setPosts(STATIC_BASELINE); setLoadError("Supabase configured nahi hai."); setLoading(false); }
+        if (active) {
+          setPosts(STATIC_BASELINE);
+          setLoadError("Supabase configured nahi hai.");
+          setLoading(false);
+        }
         return;
       }
       try {
         const content = await readSiteContent();
         if (!active) return;
-        const saved = Array.isArray(content[CONTENT_KEY]) ? content[CONTENT_KEY].map((p) => normalizeBlogPost(p)) : null;
-        // Saved blogs replace baseline; if none saved, show site's static blogs.
+        const saved = Array.isArray(content[CONTENT_KEY]) ? content[CONTENT_KEY].map((post) => normalizeBlogPost(post)) : null;
         setPosts(saved && saved.length ? saved : STATIC_BASELINE);
         setSavedContent(content);
-      } catch (e) {
+      } catch (error) {
         if (!active) return;
         setPosts(STATIC_BASELINE);
-        setLoadError(e.message);
+        setLoadError(error.message);
       } finally {
         if (active) setLoading(false);
       }
     }
     load();
-    // Author name from session (automatic field 22).
     supabase?.auth.getUser().then(({ data }) => {
       const name = data?.user?.user_metadata?.name || data?.user?.email?.split("@")[0];
       if (name && active) setAuthor(name);
@@ -93,103 +111,131 @@ export default function Blog() {
     setPosts(list);
   }
 
-  const takenSlugs = new Set(posts.filter((p) => p.id !== editing?.id).map((p) => p.slug));
-  const publishedSlugs = posts.filter((p) => p.status === "Published").map((p) => p.slug);
-  const existingTags = [...new Set(posts.flatMap((p) => p.tags || []))];
+  const takenSlugs = new Set(posts.filter((post) => post.id !== editing?.id).map((post) => post.slug));
+  const existingTags = [...new Set(posts.flatMap((post) => post.tags || []))];
+  const validation = editing
+    ? validateBlogPost(
+        { ...editing, slug: editing.slug || slugify(editing.title), author: editing.author || author },
+        { takenSlugs }
+      )
+    : { ok: false, errors: {}, list: [] };
 
   function patch(fields) {
-    setEditing((prev) => ({ ...prev, ...fields }));
+    setEditing((previous) => ({ ...previous, ...fields }));
   }
 
   function startNew() {
-    const taken = new Set(posts.map((p) => p.slug));
-    const slug = uniqueSlug("new-blog", taken);
-    setEditing(normalizeBlogPost({ ...emptyBlogPost(), id: slug, slug, author: author || BLOG_AUTHOR_DEFAULT, status: "Draft", category: "Web Development" }));
+    setEditing(normalizeBlogPost({
+      ...emptyBlogPost(),
+      id: "",
+      slug: "",
+      author: author || BLOG_AUTHOR_DEFAULT,
+      status: "Draft",
+      category: DEFAULT_CATEGORY,
+      type: DEFAULT_CATEGORY,
+      fontSize: DEFAULT_BLOG_FONT_SIZE,
+    }));
     setIsNew(true);
     setStatus(null);
   }
 
-  function startEdit(post) { setEditing(normalizeBlogPost(post)); setIsNew(false); setStatus(null); }
+  function startEdit(post) {
+    setEditing(normalizeBlogPost(post));
+    setIsNew(false);
+    setStatus(null);
+  }
 
   function autoFinalize(post, { publishing }) {
-    const slug = post.slug || uniqueSlug(post.title, takenSlugs);
+    const title = cleanText(post.title);
     const content = post.content || "";
+    const slug = uniqueSlug(post.slug || title, takenSlugs);
     const now = new Date().toISOString();
-    const wordCount = countWords(content);
+    const plainText = stripMarkdown(content).trim();
+    const excerpt = cleanText(post.excerpt, 200) || plainText.slice(0, 180);
+
     return normalizeBlogPost({
       ...post,
-      slug,
       id: post.id || slug,
-      metaTitle: post.metaTitle || post.title,
-      metaDescription: post.metaDescription || post.excerpt || "",
-      excerpt: post.excerpt || "",
+      slug,
+      title,
+      metaTitle: cleanText(post.metaTitle, 60) || title.slice(0, 60),
+      metaDescription: cleanText(post.metaDescription, 160) || plainText.slice(0, 155),
+      excerpt,
+      coverAlt: cleanText(post.coverAlt) || (title ? `${title} cover` : ""),
+      tags: [...new Set((post.tags || []).map((tag) => cleanText(tag, 30)).filter(Boolean))].slice(0, 8),
+      faqs: (post.faqs || [])
+        .map((faq) => ({ question: cleanText(faq?.question, 200), answer: cleanText(faq?.answer, 1000) }))
+        .filter((faq) => faq.question || faq.answer)
+        .slice(0, 8),
+      fontSize: post.fontSize || DEFAULT_BLOG_FONT_SIZE,
+      author: cleanText(post.author, 60) || author || BLOG_AUTHOR_DEFAULT,
       readingTime: computeReadingTime(content),
       canonicalUrl: `${BLOG_SITE_URL}/blog/${slug}`,
       updatedAt: now,
       publishedAt: publishing ? (post.publishedAt || now) : post.publishedAt,
-      status: publishing ? "Published" : post.status === "Published" ? "Published" : post.status || "Draft",
-      author: post.author || author || BLOG_AUTHOR_DEFAULT,
-      _wordCount: wordCount,
+      status: publishing ? "Published" : post.status === "Published" ? "Published" : "Draft",
     });
   }
 
   async function saveDraft() {
     if (!editing || !canSave) return;
-    setSaving("draft"); setStatus(null);
+    setSaving("draft");
+    setStatus(null);
     try {
       const finalized = autoFinalize(editing, { publishing: false });
-      finalized.status = editing.status === "Published" ? "Published" : editing.status === "Scheduled" ? "Scheduled" : "Draft";
-      delete finalized._wordCount;
-      const list = upsert(posts, finalized);
-      await persist(list);
-      setEditing(finalized);
-      setIsNew(false);
-      setStatus({ type: "ok", text: "Saved ✓" });
-    } catch (e) { setStatus({ type: "err", text: e.message }); }
-    finally { setSaving(""); }
-  }
-
-  async function publish(options = {}) {
-    if (!editing || !canSave) return;
-    const force = options === true || options?.force === true;
-    const seo = runBlogChecklist(editing, { publishedSlugs, selfSlug: editing.slug });
-    if (!force && !seo.canPublish) {
-      const failedChecks = seo.checks
-        .filter((c) => !c.ok)
-        .map((c) => `${c.label}${c.detail ? ` (${c.detail})` : ""}`)
-        .join("; ");
-      setStatus({
-        type: "err",
-        text: `Publish locked. Saare SEO checks green karein + Facts Checked tick karein.${failedChecks ? ` Pending: ${failedChecks}` : ""}`,
-      });
-      return;
-    }
-    setSaving("publish"); setStatus(null);
-    try {
-      const finalized = autoFinalize(editing, { publishing: true });
-      delete finalized._wordCount;
       const list = upsert(posts, finalized);
       await persist(list);
       setEditing(finalized);
       setIsNew(false);
       setStatus({
         type: "ok",
-        text: force && !seo.canPublish
-          ? "Published ✓ live site updated. Kuch checklist items abhi pending hain."
-          : "Published ✓ live site updated.",
+        text: finalized.status === "Published" ? "Changes saved ✓" : "Draft saved ✓",
       });
-    } catch (e) { setStatus({ type: "err", text: e.message }); }
-    finally { setSaving(""); }
+    } catch (error) {
+      setStatus({ type: "err", text: error.message });
+    } finally {
+      setSaving("");
+    }
+  }
+
+  async function publish() {
+    if (!editing || !canSave) return;
+    setStatus(null);
+
+    const check = validateBlogPost(
+      { ...editing, slug: editing.slug || slugify(editing.title), author: editing.author || author },
+      { takenSlugs }
+    );
+    if (!check.ok) {
+      setStatus({ type: "err", text: check.list.join(" ") });
+      return;
+    }
+
+    setSaving("publish");
+    try {
+      const finalized = autoFinalize(editing, { publishing: true });
+      const list = upsert(posts, finalized);
+      await persist(list);
+      setEditing(finalized);
+      setIsNew(false);
+      setStatus({ type: "ok", text: "Published ✓ live site updated." });
+    } catch (error) {
+      setStatus({ type: "err", text: error.message });
+    } finally {
+      setSaving("");
+    }
   }
 
   async function removePost(post) {
     if (!canSave) return;
     if (!window.confirm(`Delete "${post.title || post.slug}"?`)) return;
     try {
-      const list = posts.filter((p) => p.id !== post.id);
+      const list = posts.filter((item) => item.id !== post.id);
       await persist(list);
       if (editing?.id === post.id) setEditing(null);
-    } catch (e) { setStatus({ type: "err", text: e.message }); }
+    } catch (error) {
+      setStatus({ type: "err", text: error.message });
+    }
   }
 
   /* ---------------- render ---------------- */
@@ -201,7 +247,7 @@ export default function Blog() {
       <div className="admin-page-head">
         <div>
           <h1>Blog</h1>
-          <p>Blog page editing + <strong>Blog Agent</strong>. Khud blog daalein, images upload karein, ya AI se draft banwayein. Saved <code>site_content.{CONTENT_KEY}</code> mein (Supabase).</p>
+          <p>Naya blog likhein, AI (Groq) se draft banwayein, image upload ya URL se lagayein, phir Publish ya Save Draft karein.</p>
         </div>
         <div className="admin-page-actions">
           {!editing && <button type="button" className="btn-primary" onClick={startNew} disabled={!canSave}>+ New Blog</button>}
@@ -215,30 +261,48 @@ export default function Blog() {
         <>
           <div className="table-wrap">
             <table className="admin-table">
-              <thead><tr><th>Title</th><th>Slug</th><th>Status</th><th>Category</th><th>Words</th><th>Updated</th><th></th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Slug</th>
+                  <th>Status</th>
+                  <th>Category</th>
+                  <th>Words</th>
+                  <th>Updated</th>
+                  <th></th>
+                </tr>
+              </thead>
               <tbody>
-                {posts.length === 0 && <tr><td colSpan={7} className="empty-state">Koi blog nahi. "+ New Blog" dabayein.</td></tr>}
-                {posts.map((p) => (
-                  <tr key={p.id}>
+                {posts.length === 0 && (
+                  <tr><td colSpan={7} className="empty-state">Koi blog nahi. "+ New Blog" dabayein.</td></tr>
+                )}
+                {posts.map((post) => (
+                  <tr key={post.id}>
                     <td>
-                      <strong>{p.title || "(untitled)"}</strong>
-                      {p.cover && <div className="blog-thumb"><img src={p.cover} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} /></div>}
+                      <strong>{post.title || "(untitled)"}</strong>
+                      {post.cover && (
+                        <div className="blog-thumb">
+                          <img src={post.cover} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+                        </div>
+                      )}
                     </td>
-                    <td><code>/blog/{p.slug}</code></td>
-                    <td><span className={`source-badge ${p.status === "Published" ? "saved" : "dirty"}`}>{p.status}</span></td>
-                    <td>{p.category}</td>
-                    <td>{countWords(p.content) || "—"}</td>
-                    <td>{p.updatedAt ? new Date(p.updatedAt).toLocaleDateString("en-GB") : p.date || "—"}</td>
+                    <td><code>/blog/{post.slug}</code></td>
+                    <td><span className={`source-badge ${post.status === "Published" ? "saved" : "dirty"}`}>{post.status}</span></td>
+                    <td>{post.category}</td>
+                    <td>{countWords(post.content) || "—"}</td>
+                    <td>{post.updatedAt ? new Date(post.updatedAt).toLocaleDateString("en-GB") : post.date || "—"}</td>
                     <td className="list-row-actions">
-                      <button type="button" className="btn-ghost btn-tiny" onClick={() => startEdit(p)}>Edit</button>
-                      <button type="button" className="btn-ghost btn-tiny danger" onClick={() => removePost(p)} disabled={!canSave}>Delete</button>
+                      <button type="button" className="btn-ghost btn-tiny" onClick={() => startEdit(post)}>Edit</button>
+                      <button type="button" className="btn-ghost btn-tiny danger" onClick={() => removePost(post)} disabled={!canSave}>Delete</button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="admin-hint">Canonical base: <code>{BLOG_SITE_URL}</code>. Public Blog page in blogs ko automatically padhta hai (Supabase), fallback site ke defaults.</p>
+          <p className="admin-hint">
+            Public blog page in posts ko Supabase se automatically padhta hai. Draft posts sirf admin panel mein dikhte hain.
+          </p>
         </>
       ) : (
         <>
@@ -253,13 +317,10 @@ export default function Blog() {
             onDelete={!isNew ? () => removePost(editing) : null}
             saving={saving}
             canSave={canSave}
-            publishedSlugs={publishedSlugs.filter((s) => s !== editing.slug)}
-            publishedBlogs={posts.filter((p) => p.status === "Published")}
             existingTags={existingTags}
-            authorName={author}
+            validation={validation}
             status={status}
           />
-          <SeoScore post={editing} publishedSlugs={publishedSlugs.filter((s) => s !== editing.slug)} />
         </>
       )}
     </div>
@@ -268,10 +329,10 @@ export default function Blog() {
 
 function upsert(list, post) {
   const copy = list.slice();
-  const idx = copy.findIndex((p) => p.id === post.id);
+  const index = copy.findIndex((item) => item.id === post.id);
   const clean = { ...post };
   delete clean._wordCount;
-  if (idx === -1) copy.unshift(clean);
-  else copy[idx] = clean;
+  if (index === -1) copy.unshift(clean);
+  else copy[index] = clean;
   return copy;
 }

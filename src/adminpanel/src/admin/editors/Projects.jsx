@@ -31,13 +31,6 @@ export default function ProjectsEditor() {
               placeholder: "https://example.com",
             },
             label: { label: "Link text", placeholder: "example.com" },
-            desc: {
-              label: "Description",
-              type: "textarea",
-              rows: 3,
-              placeholder: "Short description of the project",
-              full: true,
-            },
           },
         },
       ]}

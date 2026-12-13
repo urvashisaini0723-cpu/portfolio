@@ -1,8 +1,8 @@
-// Client for POST /api/blog-agent. Never sends any secret; the LLM key
-// stays server-side. Returns { ok, data } or { ok:false, error, code }.
+// Client for POST /api/blog-agent. The Groq/LLM key stays server-side and is
+// never sent to the browser. Returns { ok, data } or { ok:false, error, code }.
+import { BLOG_LIMITS } from "../../../data/blog.js";
 
 function apiBase() {
-  // Admin panel is served from the same origin under /admin; API at /api.
   return (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 }
 
@@ -14,8 +14,8 @@ export async function blogAgentRequest(action, context = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, ...context }),
     });
-  } catch (e) {
-    return { ok: false, error: `Network error: ${e.message}` };
+  } catch (error) {
+    return { ok: false, error: `Network error: ${error.message}` };
   }
 
   let json = null;
@@ -25,26 +25,20 @@ export async function blogAgentRequest(action, context = {}) {
     return {
       ok: false,
       code: json?.code,
-      error: json?.error || `Blog Agent request failed (${res.status}).`,
+      error: json?.error || `AI request failed (${res.status}).`,
     };
   }
   return { ok: true, data: json.data };
 }
 
-// Map a local blog draft + published blogs into agent context.
-export function agentContext(post, extras = {}) {
+export function blogAgentContext(post, extras = {}) {
   return {
-    language: post.language || "English",
-    focusKeyword: post.focusKeyword || "",
-    experienceNotes: post.experienceNotes || [],
-    targetReader: post.targetReader || "",
+    title: post.title || "",
     category: post.category || "",
-    allowedCategories: extras.allowedCategories || [],
     authorName: post.author || "",
-    post,
-    publishedBlogs: extras.publishedBlogs || [],
-    existingTags: extras.existingTags || [],
-    coverImageUrl: post.cover || post.coverImageUrl || "",
+    tags: post.tags || [],
+    content: post.content || "",
+    limits: BLOG_LIMITS,
     ...extras,
   };
 }
