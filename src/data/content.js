@@ -116,13 +116,13 @@ export const PROJECTS = [
   {
     name: "Burger Rush",
     type: "Web-Based Game",
-    image: "/img/burger-rush-game.jpeg",
+    image: "/img/burger-rush-game.webp",
     url: "https://burger-rush-1.ai.studio",
   },
   {
     name: "Fly High Consultancy",
     type: "Website",
-    image: "/img/fly-high-consultancy.jpeg",
+    image: "/img/fly-high-consultancy.webp",
     url: "https://fly-high-consultancy.vercel.app",
   },
 ];
@@ -132,7 +132,7 @@ export const BLOG_POSTS = [
     // Source: Burger_Rush_Blog (PDF) — wording kept verbatim.
     id: "burger-rush-blog",
     title: "Burger Rush: How I Built a Browser Game with AI",
-    cover: "/img/burger-rush-game.jpeg",
+    cover: "/img/burger-rush-game.webp",
     type: "Game Development",
     date: "30 Nov 2026",
     desc: "How I built a fast-paced browser game using Google AI Studio",
@@ -192,7 +192,7 @@ export const BLOG_POSTS = [
     // Source: Fly_High_Consultancy_Blog (PDF) — wording kept verbatim.
     id: "fly-high-consultancy",
     title: "Fly High Consultancy",
-    cover: "/img/fly-high-consultancy.jpeg",
+    cover: "/img/fly-high-consultancy.webp",
     type: "Website",
     date: "02 Dec 2026",
     desc: "How I built a responsive website for a study abroad and visa consultancy",

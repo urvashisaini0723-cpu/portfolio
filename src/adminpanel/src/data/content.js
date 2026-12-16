@@ -116,7 +116,7 @@ export const PROJECTS = [
   {
     name: "Burger Rush",
     type: "Web-Based Game",
-    image: "/img/burger-rush.webp",
+    image: "/img/burger-rush-game.webp",
     url: "https://burger-rush-1.ai.studio",
     label: "burger-rush-1.ai.studio",
     desc: "An interactive browser-based game featuring engaging gameplay and a responsive user interface.",

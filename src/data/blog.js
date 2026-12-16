@@ -12,7 +12,7 @@ export const BLOG_SITE_URL = (
   "https://urvashi-portfolio-tawny.vercel.app"
 ).replace(/\/+$/, "");
 
-export const BLOG_PLACEHOLDER_IMAGE = "/og-image.jpg";
+export const BLOG_PLACEHOLDER_IMAGE = "/og-image.webp";
 
 // Fixed category list (guide field 10: exactly one, from a fixed dropdown).
 export const BLOG_CATEGORIES = [
@@ -160,14 +160,28 @@ export function emptyBlogPost() {
   };
 }
 
+// Old Supabase posts may still point at the original JPEG paths.
+const LEGACY_IMAGE_PATHS = {
+  "/img/burger-rush-game.jpeg": "/img/burger-rush-game.webp",
+  "/img/fly-high-consultancy.jpeg": "/img/fly-high-consultancy.webp",
+  "/img/burger-rush.webp": "/img/burger-rush-game.webp",
+  "/og-image.jpg": "/og-image.webp",
+};
+
+function normalizeLegacyImagePath(value) {
+  const path = asString(value);
+  return LEGACY_IMAGE_PATHS[path] || path;
+}
+
 export function normalizeBlogPost(raw = {}) {
   const base = emptyBlogPost();
   const title = asString(raw.title, base.title);
   const slug = asString(raw.slug) || asString(raw.id) || slugify(title);
   const id = asString(raw.id) || slug;
   // No placeholder injection here; renderers fall back to BLOG_PLACEHOLDER_IMAGE.
-  const cover =
-    asString(raw.cover) || asString(raw.image) || asString(raw.coverImageUrl);
+  const cover = normalizeLegacyImagePath(
+    asString(raw.cover) || asString(raw.image) || asString(raw.coverImageUrl)
+  );
 
   const faqs = asArray(raw.faqs).map((f) => ({
     question: asString(f.question ?? f.q),
@@ -209,7 +223,7 @@ export function normalizeBlogPost(raw = {}) {
     tags: asArray(raw.tags).map((t) => asString(t).trim()).filter(Boolean),
     cover,
     coverAlt: asString(raw.coverAlt),
-    coverImageUrl: asString(raw.coverImageUrl) || cover,
+    coverImageUrl: normalizeLegacyImagePath(asString(raw.coverImageUrl) || cover),
     content,
     fontSize: BLOG_FONT_SIZES.some((size) => size.value === String(raw.fontSize))
       ? String(raw.fontSize)

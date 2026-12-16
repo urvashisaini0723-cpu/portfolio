@@ -33,12 +33,12 @@ portfolio/
 │   ├── manifest.webmanifest
 │   ├── robots.txt
 │   ├── sitemap.xml
-│   ├── og-image.jpg
+│   ├── og-image.webp
 │   ├── icons/              # skill logos (C, C++, Git, VS Code, ...)
 │   └── img/
-│       ├── urvashi.jpg         # hero portrait
-│       ├── burger-rush.svg     # Burger Rush project thumbnail
-│       └── fly-high-consultancy.svg # Fly High Consultancy thumbnail
+│       ├── urvashi.webp         # hero portrait
+│       ├── burger-rush-game.webp    # Burger Rush project thumbnail
+│       └── fly-high-consultancy.webp # Fly High Consultancy thumbnail
 ├── src/
 │   ├── main.jsx            # React entry point
 │   ├── App.jsx               # Main app (Header, Hero, About, Skills, Learning, Projects, Contact, Footer)

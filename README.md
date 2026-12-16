@@ -81,9 +81,9 @@ portfolio/
 │   ├── favicon.svg
 │   ├── manifest.webmanifest
 │   ├── robots.txt
-│   ├── og-image.jpg
+│   ├── og-image.webp
 │   ├── icons/                  # skill logos (C, C++, Git, VS Code, ...)
-│   └── img/urvashi.jpg         # hero portrait
+│   └── img/urvashi.webp        # hero portrait
 ├── src/
 │   ├── main.jsx
 │   ├── App.jsx
@@ -185,7 +185,7 @@ the production domain changes.
 
 ## Known follow-ups
 
-- `og-image.jpg` is portrait-shaped; a 1200×630 landscape image renders better
+- `og-image.webp` is portrait-shaped; a 1200×630 landscape image renders better
   in social previews.
 - The Vercel project needs a GitHub login connection before it can auto-deploy
   from the repository; until then use `vercel --prod`.
