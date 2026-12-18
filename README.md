@@ -31,6 +31,9 @@ npm run build          # production build in dist/
 npm run preview        # preview the production build (API included)
 npm start              # serve dist/ + /api/contact with the Node server
 npm run test:email     # send a Brevo test email
+npm run blog:auto:dry  # test Auto Blog Agent (no save / no push)
+npm run blog:auto      # generate a blog and update src/data/blogs.json
+npm run blog:auto:push # generate + git add / commit / push (Vercel deploy)
 ```
 
 ## Contact form (Brevo)
@@ -66,6 +69,8 @@ per 10 minutes.
 
 ```text
 portfolio/
+├── .github/
+│   └── workflows/auto-blog.yml # Auto Blog Agent (Mon/Wed/Fri) + manual dry run
 ├── index.html                  # SEO / Open Graph meta, fonts
 ├── api/
 │   └── contact.js              # Vercel serverless wrapper for /api/contact
@@ -76,6 +81,7 @@ portfolio/
 │   ├── contactHandler.js       # validation, rate limit, JSON responses
 │   └── contactApi.js           # Brevo transactional email client
 ├── scripts/
+│   ├── auto-blog.mjs           # Auto Blog Agent (Google CSE → Groq → Pixabay → blogs.json)
 │   └── test-email.mjs          # standalone Brevo test
 ├── public/
 │   ├── favicon.svg
@@ -88,7 +94,9 @@ portfolio/
 │   ├── main.jsx
 │   ├── App.jsx
 │   ├── index.css               # Tailwind theme + grain/stamp/marquee CSS
-│   ├── data/content.js         # all page copy and links in one place
+│   ├── data/
+│   │   ├── blogs.json          # all blog posts (old cards + auto-agent posts)
+│   │   └── content.js          # all page copy and links in one place
 │   ├── hooks/
 │   │   ├── useSmoothScroll.js  # Lenis + GSAP ticker
 │   │   └── useReveal.js        # scroll-in reveal for .reveal elements
@@ -190,10 +198,153 @@ the production domain changes.
 - The Vercel project needs a GitHub login connection before it can auto-deploy
   from the repository; until then use `vercel --prod`.
 
-## Blog (admin)
+## Auto Blog Agent (3 days a week, blogs.json)
 
-- Public: `/blog` + `/blog/:slug`. Posts are read from Supabase `site_content`
-  (id `main`, key `BLOG_POSTS`); falls back to `src/data/content.js` `BLOG_POSTS`.
+`scripts/auto-blog.mjs` publishes a new blog post **3 days a week (Monday, Wednesday,
+Friday)** automatically:
+
+1. **Find a topic** with Google Custom Search API. The niche rotates daily between
+   **AI tools**, **tech**, and **student career tips for India**.
+2. **Write the blog** with Groq in clear, simple **English** (Indian context). Groq
+   returns JSON with `title`, `tag`, `description` (2 lines), `slug`, and `content`
+   (Markdown). Existing titles and slugs are sent to the model, and duplicate
+   titles/slugs are rejected and retried up to 3 times.
+3. **Get a cover image URL** from Pixabay API based on the post tag.
+4. **Save the post** at the top of `src/data/blogs.json` with fields:
+   `title`, `tag`, `description`, `image`, `date`, `slug`, `content`.
+5. **Commit and push** so Vercel auto-deploys the updated site.
+
+The public `/blog` page and the admin Blog editor use `src/data/blogs.json` as the
+baseline. The two old cards (Burger Rush and Fly High Consultancy) were moved there
+from `src/data/content.js`. If Supabase is configured, admin-saved posts are merged
+on top (same slug = admin edit wins), so both flows keep working.
+
+### APIs you need
+
+| Variable | Where to get it | Notes |
+| -------- | --------------- | ----- |
+| `GROQ_API_KEY` | https://console.groq.com/keys | Starts with `gsk_`. Used for English blog generation. |
+| `GOOGLE_API_KEY` | Google Cloud Console → **APIs & Services → Library** → enable **Custom Search API** → **Credentials → Create credentials → API key** | Key for Programmable Search. |
+| `GOOGLE_CX` | https://programmablesearchengine.google.com/ → **Add new search engine** → choose **Search the entire web** → copy **Search engine ID** | Also called `cx`. If the UI asks for sites, add any site and enable "Search the entire web" in the engine settings. Free quota: 100 queries/day; agent uses about 1 per run. |
+| `PIXABAY_API_KEY` | https://pixabay.com/api/docs/ (log in / sign up → API key) | Used for the cover image URL. |
+
+Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`). If `GROQ_API_KEY` is
+missing, the local script can fall back to an existing `LLM_API_KEY`.
+
+> Never prefix any of these keys with `VITE_`. `.env`, `.env.*`, and `*.local` are
+> in `.gitignore`; only `.env.example` is committed.
+
+### Local setup and run
+
+1. Copy the env template and fill the keys (if `.env` already exists, just add
+   the missing lines instead of overwriting it):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```env
+   GROQ_API_KEY=gsk_...
+   PIXABAY_API_KEY=...
+   GOOGLE_API_KEY=...
+   GOOGLE_CX=...
+   # GOOGLE_CX looks like: a1b2c3d4e5f6g7h8i
+   # Optional: GROQ_MODEL=openai/gpt-oss-120b
+   ```
+
+2. Test the full pipeline without touching `blogs.json`:
+
+   ```bash
+   npm run blog:auto:dry
+   ```
+
+3. Generate and save only (review the post, then commit/push yourself):
+
+   ```bash
+   npm run blog:auto
+   git add src/data/blogs.json && git commit -m "chore(blog): add auto blog" && git push
+   ```
+
+4. Or let the script do git add / commit / push in one command:
+
+   ```bash
+   npm run blog:auto:push
+   ```
+
+The script skips generation if a post with today's date already exists. Use
+`node scripts/auto-blog.mjs --force` (or `--force` with any command) to add another
+post the same day. `--help` shows all options.
+
+### GitHub Actions setup (automatic run, 3 days a week)
+
+The workflow is committed at `.github/workflows/auto-blog.yml`.
+
+1. Push this repository to GitHub (branch `main`).
+2. Open GitHub repo → **Settings → Secrets and variables → Actions → New repository
+   secret** and add all four:
+   - `GROQ_API_KEY`
+   - `PIXABAY_API_KEY`
+   - `GOOGLE_API_KEY`
+   - `GOOGLE_CX`
+3. Open **Settings → Actions → General → Workflow permissions** and select
+   **Read and write permissions** (the workflow also requests `contents: write`).
+   If branch protection exists on `main`, allow the GitHub Actions bot to push.
+4. The workflow runs **Monday, Wednesday and Friday at 08:00 IST** (`02:30 UTC`,
+   cron `30 2 * * 1,3,5`). It generates the blog, commits `src/data/blogs.json` as
+   `github-actions[bot]`, and pushes to `main`.
+5. To run it manually: **Actions → Auto Blog Agent → Run workflow**. Tick `dry_run`
+   to test without saving/pushing.
+6. Make sure the Vercel project is connected to this GitHub repo with production
+   branch `main`; the bot's push then auto-deploys the site.
+
+If Groq or Pixabay is invalid/unavailable, the job fails and `blogs.json` stays
+unchanged. Google Custom Search failures fall back to a model-chosen topic (see
+below) so publishing continues. If no new post is generated (for example, today's
+post already exists), no empty commit is created.
+
+**Troubleshooting `Google Custom Search API 403 (Permission denied)`:**
+
+1. Open Google Cloud Console → select the **same project** that owns
+   `GOOGLE_API_KEY` → **APIs & Services → Enabled APIs & services** and confirm
+   **Custom Search API** is enabled. If not, enable it from **Library** and wait
+   1–2 minutes.
+2. Open **APIs & Services → Credentials → your API key**:
+   - **API restrictions:** choose **Don't restrict key** or explicitly select
+     **Custom Search API**.
+   - **Application restrictions:** choose **None** (server/CI requests don't send
+     browser referrers).
+3. Save, wait a minute, and run `npm run blog:auto:dry` again. If it still fails,
+   create a fresh API key in that project and replace `GOOGLE_API_KEY`.
+
+If Google Custom Search still fails during a scheduled run, the script logs a
+warning and falls back to a fresh model-chosen topic for that day's niche, so the
+blog can still publish. Fixing the key restores fresh Google-based topic search.
+
+### `src/data/blogs.json` format
+
+```json
+[
+  {
+    "title": "Blog title in English",
+    "tag": "AI Tools",
+    "description": "Two-line summary in English.",
+    "image": "https://cdn.pixabay.com/photo/....jpg",
+    "date": "18 Dec 2026",
+    "slug": "short-unique-slug",
+    "content": "## Heading\n\nBlog content in Markdown..."
+  }
+]
+```
+
+`tag` is one of `AI Tools`, `Tech`, `Career`, `Programming`, `Web Development`.
+The legacy fields on the two old posts (`goal`, `instructions`, `difficulties`,
+`learnings`, `builtWith`, `links`) are kept for the `/burger-rush` page and
+backwards compatibility.
+
+## Blog (admin panel / Supabase)
+
+- Public: `/blog` + `/blog/:slug`. Posts come from `src/data/blogs.json`, merged
+  with Supabase `site_content` (id `main`, key `BLOG_POSTS`) when configured.
   Drafts are hidden; Scheduled posts appear when their time passes. Per-page SEO
   (meta title/description, canonical, OG, noindex, JSON-LD) is applied automatically.
 - Admin: `/admin` → **Blog** (`/admin/blog`). Simple editor for adding a new blog:

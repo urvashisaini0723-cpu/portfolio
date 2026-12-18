@@ -1,0 +1,69 @@
+name: Auto Blog Agent
+
+on:
+  schedule:
+    # 3 days a week: Monday, Wednesday, Friday at 08:00 IST (02:30 UTC).
+    # GitHub Actions cron uses UTC: 1 = Monday, 3 = Wednesday, 5 = Friday.
+    - cron: "30 2 * * 1,3,5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Generate blog only (do not save or push)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-blog-agent
+  cancel-in-progress: false
+
+jobs:
+  auto-blog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate daily blog
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_CX: ${{ secrets.GOOGLE_CX }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            npm run blog:auto:dry -- --force
+          else
+            npm run blog:auto
+          fi
+
+      - name: Commit and push (triggers Vercel deploy)
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if git diff --quiet -- src/data/blogs.json; then
+            echo "No blog changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/blogs.json
+          git commit -m "chore(blog): auto publish $(date -u +%Y-%m-%d)"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"

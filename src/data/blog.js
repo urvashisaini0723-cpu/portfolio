@@ -2,10 +2,11 @@
 // Used by the public site (Blog page, BlogDetail, SEO) and the admin panel
 // (Blog editor + Blog Agent). No React here so logic stays easy to reuse.
 //
-// Backwards compatible: existing BLOG_POSTS entries (id/title/cover/type/
-// date/desc/goal/instructions/difficulties/learnings/builtWith/links) are
-// normalized to the new shape, and any missing guide field falls back
-// sensibly. See /docs/Blog_Agent_Fields_Guide.md for field meanings.
+// `src/data/blogs.json` is the baseline source for the public blog (auto-agent
+// posts + migrated legacy cards). Legacy entries (id/title/cover/type/date/
+// desc/goal/instructions/difficulties/learnings/builtWith/links) are normalized
+// to the new shape, and any missing guide field falls back sensibly. See
+// /docs/Blog_Agent_Fields_Guide.extracted.txt for field meanings.
 
 export const BLOG_SITE_URL = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
@@ -200,7 +201,9 @@ export function normalizeBlogPost(raw = {}) {
   }));
 
   const content = asString(raw.content);
-  const legacyText = [raw.goal, ...asArray(raw.instructions), ...asArray(raw.learnings), raw.desc, raw.excerpt]
+  const description = asString(raw.description);
+  const excerpt = asString(raw.excerpt) || asString(raw.desc) || description;
+  const legacyText = [raw.goal, ...asArray(raw.instructions), ...asArray(raw.learnings), raw.desc, excerpt]
     .map((x) => asString(x))
     .join(" ");
   const wordCount = countWords(content || legacyText);
@@ -212,17 +215,17 @@ export function normalizeBlogPost(raw = {}) {
     slug,
     title,
     metaTitle: asString(raw.metaTitle) || title,
-    metaDescription: asString(raw.metaDescription) || asString(raw.excerpt) || asString(raw.desc),
-    excerpt: asString(raw.excerpt) || asString(raw.desc),
+    metaDescription: asString(raw.metaDescription) || excerpt,
+    excerpt,
     focusKeyword: asString(raw.focusKeyword),
     experienceNotes: asArray(raw.experienceNotes).map((n) => asString(n)).filter(Boolean),
     targetReader: asString(raw.targetReader),
     language: asString(raw.language, base.language),
-    category: asString(raw.category) || asString(raw.type) || base.category,
-    type: asString(raw.type) || asString(raw.category) || base.category,
+    category: asString(raw.category) || asString(raw.type) || asString(raw.tag) || base.category,
+    type: asString(raw.type) || asString(raw.category) || asString(raw.tag) || base.category,
     tags: asArray(raw.tags).map((t) => asString(t).trim()).filter(Boolean),
     cover,
-    coverAlt: asString(raw.coverAlt),
+    coverAlt: asString(raw.coverAlt) || (title ? `${title} cover` : ""),
     coverImageUrl: normalizeLegacyImagePath(asString(raw.coverImageUrl) || cover),
     content,
     fontSize: BLOG_FONT_SIZES.some((size) => size.value === String(raw.fontSize))
@@ -252,7 +255,7 @@ export function normalizeBlogPost(raw = {}) {
       `${readingTimeMinutes(wordCount)} min read`,
     canonicalUrl: asString(raw.canonicalUrl) || `${BLOG_SITE_URL}/blog/${slug}`,
     date: asString(raw.date) || formatDate(asString(raw.publishedAt)),
-    desc: asString(raw.desc) || asString(raw.excerpt),
+    desc: asString(raw.desc) || excerpt,
     links: asArray(raw.links),
     instructions: asArray(raw.instructions),
     difficulties: asArray(raw.difficulties),

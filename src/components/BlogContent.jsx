@@ -24,6 +24,17 @@ function inline(text) {
   return t;
 }
 
+function parseTableRow(row) {
+  let s = row.trim();
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|")) s = s.slice(0, -1);
+  return s.split("|").map((cell) => cell.trim());
+}
+
+function isTableSeparator(line) {
+  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+}
+
 function renderBlocks(md) {
   const lines = String(md).replace(/\r\n/g, "\n").split("\n");
   const html = [];
@@ -35,6 +46,45 @@ function renderBlocks(md) {
     const h = line.match(/^(#{2,3})\s+(.*)$/);
     if (h) { const level = h[1].length; html.push(`<h${level}>${inline(h[2].trim())}</h${level}>`); i++; continue; }
     if (/^#\s+/.test(line)) { html.push(`<h2>${inline(line.replace(/^#\s+/, ""))}</h2>`); i++; continue; } // no H1 inside content
+
+    if (/^\s*[-*_](?:\s*[-*_]){2,}\s*$/.test(line)) { html.push("<hr />"); i++; continue; }
+
+    if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const headers = parseTableRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        rows.push(parseTableRow(lines[i]));
+        i++;
+      }
+      const head = headers.map((cell) => `<th>${inline(cell)}</th>`).join("");
+      const body = rows.map((row) => `<tr>${headers.map((_, idx) => `<td>${inline(row[idx] || "")}</td>`).join("")}</tr>`).join("");
+      html.push(`<div class="blog-table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`);
+      continue;
+    }
+
+    if (/^\s*>\s?/.test(line)) {
+      const quotes = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+        const q = lines[i].replace(/^\s*>\s?/, "").trim();
+        if (q) quotes.push(`<p>${inline(q)}</p>`);
+        i++;
+      }
+      if (quotes.length) html.push(`<blockquote>${quotes.join("")}</blockquote>`);
+      continue;
+    }
+
+    if (/^\s*[-*]\s+\[[ xX]\]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+\[[ xX]\]\s+/.test(lines[i])) {
+        const m = lines[i].match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/);
+        const checked = m[1].toLowerCase() === "x";
+        items.push(`<li><input type="checkbox" disabled${checked ? " checked" : ""} /><span>${inline(m[2])}</span></li>`);
+        i++;
+      }
+      html.push(`<ul class="blog-checklist">${items.join("")}</ul>`);
+      continue;
+    }
 
     if (/^\s*[-*]\s+/.test(line)) {
       const items = [];

@@ -15,6 +15,9 @@
     "preview": "vite preview",
     "start": "node server/index.js",
     "test:email": "node scripts/test-email.mjs",
+    "blog:auto": "node scripts/auto-blog.mjs",
+    "blog:auto:dry": "node scripts/auto-blog.mjs --dry-run",
+    "blog:auto:push": "node scripts/auto-blog.mjs --push",
     "dev:admin": "vite --config vite.admin.config.js",
     "start:fresh": "npm run build && node server/index.js"
   },

@@ -1,26 +1,39 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase.js";
-import { BLOG_POSTS } from "../data/content.js";
+import blogsJson from "../data/blogs.json";
 import { isPubliclyVisible, normalizeBlogPost } from "../data/blog.js";
 
 const CONTENT_KEY = "BLOG_POSTS";
 const TABLE = "site_content";
 const ROW_ID = "main"; // site_content.id holding the content object
-const STATIC = (Array.isArray(BLOG_POSTS) ? BLOG_POSTS : []).map((p) => normalizeBlogPost(p));
+// blogs.json is the committed baseline (old cards + daily Auto Blog Agent posts).
+const STATIC = (Array.isArray(blogsJson) ? blogsJson : []).map((p) => normalizeBlogPost(p));
 // Fallback polling for environments where Supabase Realtime isn't enabled.
 const POLL_MS = 30_000;
 
+// Merge Supabase-saved posts with blogs.json so newly committed agent posts
+// always appear, while admin edits / extra posts saved in Supabase still work.
+function mergePosts(saved) {
+  const byKey = new Map();
+  const keyOf = (post) => post.slug || post.id;
+  for (const post of STATIC) byKey.set(keyOf(post), post);
+  for (const post of saved.map((p) => normalizeBlogPost(p))) {
+    byKey.set(keyOf(post), post);
+  }
+  return [...byKey.values()];
+}
+
 /**
  * Blog posts for the public site.
- * Reads `site_content` (id=main) → key BLOG_POSTS from Supabase (admin-saved),
- * falls back to the site's static BLOG_POSTS. Returns only publicly visible
- * posts (Published, or Scheduled whose time has passed), never Drafts.
+ * Baseline: `src/data/blogs.json` (migrated old cards + Auto Blog Agent posts).
+ * If Supabase is configured, admin-saved posts from `site_content` (id=main,
+ * key BLOG_POSTS) are merged on top (same slug = admin edit wins). Returns only
+ * publicly visible posts (Published, or Scheduled whose time has passed).
  *
- * Auto-updates when a new blog is added/edited in admin:
- *   1. Supabase Realtime `postgres_changes` on `site_content` (needs realtime
- *      enabled — see supabase/migrations/*_blog_realtime.sql),
+ * Auto-updates when Supabase posts change:
+ *   1. Supabase Realtime `postgres_changes` on `site_content`,
  *   2. reload when the tab regains focus / becomes visible,
- *   3. light polling while the tab is visible (works without Realtime).
+ *   3. light polling while the tab is visible.
  */
 export function useBlogPosts() {
   const [posts, setPosts] = useState(STATIC);
@@ -35,9 +48,9 @@ export function useBlogPosts() {
         if (!active) return;
         if (!error) {
           const saved = data?.content?.[CONTENT_KEY];
-          if (Array.isArray(saved) && saved.length) setPosts(saved.map((p) => normalizeBlogPost(p)));
+          if (Array.isArray(saved)) setPosts(mergePosts(saved));
         }
-      } catch { /* keep static fallback */ }
+      } catch { /* keep blogs.json baseline */ }
       finally { if (active) setLoading(false); }
     }
 

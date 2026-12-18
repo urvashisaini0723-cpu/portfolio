@@ -1,4 +1,4 @@
-import { BLOG_PLACEHOLDER_IMAGE } from "../data/blog.js";
+import { BLOG_PLACEHOLDER_IMAGE, formatDate } from "../data/blog.js";
 
 // `posts` are normalized + already filtered (publicly visible). Sorted latest first.
 export default function BlogCard({ posts = [] }) {
@@ -39,8 +39,15 @@ export default function BlogCard({ posts = [] }) {
                 onError={(e) => { e.currentTarget.src = BLOG_PLACEHOLDER_IMAGE; }}
               />
               <div className="blog-card__body">
+                {(post.category || post.tag || post.type) && (
+                  <span className="blog-card__tag">{post.category || post.tag || post.type}</span>
+                )}
                 <h3 className="blog-card__title">{post.title}</h3>
-                <p className="blog-card__text">{post.excerpt || post.desc}</p>
+                <p className="blog-card__text">{post.excerpt || post.description || post.desc}</p>
+                <div className="blog-card__footer">
+                  <span className="blog-card__date">{formatDate(post.publishedAt || post.date)}</span>
+                  <span className="blog-card__more">Read more →</span>
+                </div>
               </div>
             </a>
           ))}

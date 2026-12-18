@@ -1,0 +1,115 @@
+[
+  {
+    "title": "Using Free AI Writing Assistants to Improve College Assignments in India",
+    "tag": "AI Tools",
+    "description": "Learn how free AI writing assistants can help Indian college students draft, edit, and polish assignments efficiently. Practical steps, tool tips, and ethical guidelines included.",
+    "image": "https://pixabay.com/get/g85dc297bd945dabeaadd3d69dfbb0f8cc7356fa80f0d3e967dd40c9c632f4c7d9ae85bd395751063bc0eba0d02bac7ae9f1dab50addd83b752cb4d5818b91380_1280.jpg",
+    "date": "18 Dec 2026",
+    "slug": "ai-writing-assistants",
+    "content": "College assignments can feel overwhelming when you have multiple subjects and tight deadlines. Free AI writing assistants can help you brainstorm ideas, improve language, and polish drafts without spending money. This guide shows Indian students how to use these tools responsibly, step by step.\n\n## Why Try an AI Writing Assistant?\n\n- **Plan faster** – turn a rough idea into a clear outline or list of key points.\n- **Improve language** – get suggestions for clearer sentences, grammar, and tone.\n- **Understand difficult topics** – ask for simple explanations before you write about them.\n- **Save time on editing** – focus your energy on research, arguments, and your own analysis.\n\n> *Remember:* AI is a helper, not a replacement for your own understanding.\n\n## Choosing the Right Free Tool\n\n| Tool | Useful For | Keep in Mind |\n|------|------------|--------------|\n| **ChatGPT (free tier)** | Brainstorming, outlines, explanations | May have usage limits; verify facts |\n| **Google Gemini (free web app)** | Summarising notes, drafting help | May have usage limits; check important details |\n| **Grammarly (free)** | Grammar, clarity, and tone suggestions | Best for polishing your own draft |\n| **QuillBot (free)** | Paraphrasing and summarising | Free features are limited; always cite sources |\n\nMost students can start with one general assistant for planning and one grammar tool for editing. Features and free limits change over time, so check the current plan before relying on a specific feature.\n\n## Step-by-Step Workflow\n\n1. **Understand the Assignment**\n   - Read the prompt carefully and note the word limit, format, and citation style.\n   - Write down what your professor expects before opening any AI tool.\n2. **Create an Outline with AI**\n   - Ask for a possible structure, for example: *\"Help me outline a 1500-word essay on the impact of digital payments in rural India in APA style.\"*\n   - Review the headings and adjust them to match your actual assignment.\n3. **Draft Each Section Yourself**\n   - Ask for explanations, examples, or counter-arguments when you get stuck.\n   - Write the paragraphs in your own words and add insights from your classes and research.\n4. **Polish Language with Grammarly**\n   - Paste your draft into the editor and review suggestions one by one.\n   - Keep the tone academic and make sure the final text still sounds like you.\n5. **Use Paraphrasing Carefully**\n   - If a sentence sounds unclear, rewrite it yourself or use a paraphrasing tool for ideas.\n   - Do not paraphrase a source just to hide copying; cite the original source properly.\n6. **Check Originality**\n   - Use the plagiarism checker approved by your college or recommended by your department.\n   - If similarity is high, rewrite the flagged sections in your own words and add proper citations.\n7. **Format References**\n   - Use a free citation manager such as Zotero, or follow your library's citation guide.\n   - Verify every author name, title, date, and URL against the original source.\n8. **Proofread Manually**\n   - Read the final version aloud to catch awkward sentences.\n   - Check for missing citations, factual mistakes, or claims that AI may have invented.\n\n## Practical Tips for Indian Students\n\n- **Check your internet connection:** most free AI tools work in a browser. If campus Wi-Fi is slow, keep prompts short and work in batches.\n- **Plan around usage limits:** free tiers can change or cap daily messages. Create outlines first, then draft and edit on a later session.\n- **Use Indian examples where they fit:** add local data or case studies from reliable sources such as RBI reports, government publications, or your library's databases.\n- **Keep records:** save the prompts you used and your own notes so you can explain your process if a teacher asks.\n\n## Ethical Use Guidelines\n\n1. **Do not submit AI-generated text as your own** – use it to support your learning, then write and revise the final work yourself.\n2. **Follow your college policy** – check the syllabus or ask your teacher what is allowed.\n3. **Disclose help when required** – some institutions ask students to mention AI assistance in an acknowledgment.\n4. **Avoid over-reliance** – use AI to get unstuck, not to skip understanding the subject.\n\n## Common Pitfalls and How to Avoid Them\n\n- **Accepting every suggestion:** AI edits can make your writing sound robotic. Keep sentences natural and check that the meaning is still correct.\n- **Trusting fake citations:** AI can invent references. Never submit a citation without checking the original source.\n- **Treating a plagiarism score as a target:** different tools give different scores. Focus on proper citation and original writing.\n- **Sharing personal data:** do not paste private details, passwords, or unpublished research into free tools without permission.\n\n## Quick Checklist Before Submission\n\n- [ ] Assignment prompt fully addressed?\n- [ ] Word count within limits?\n- [ ] All sources cited correctly?\n- [ ] Grammar and spelling checked?\n- [ ] Originality checked with a college-approved tool?\n- [ ] Personal analysis and insights added?\n- [ ] Facts and citations verified?\n\n## Frequently Asked Questions\n\n### Is it safe to use free AI tools with my college account?\nUse a personal account for free tools and never share your college login credentials. Follow your institution's rules about AI use and data privacy.\n\n### Can I rely on AI for data analysis in assignments?\nAI can suggest how to present data, but you should perform the analysis yourself using tools like Excel or Python and check the results carefully.\n\n### What if my professor bans AI assistance?\nRespect the policy. Use AI only in ways that are allowed, such as checking grammar on your own writing, and ask your teacher if you are unsure.\n\n## Conclusion\n\nFree AI writing assistants can help Indian college students plan assignments, polish language, and save time when used responsibly. Start with a clear outline, write your own draft, verify every fact, and cite every source properly. With a careful workflow, these tools can support your learning without replacing your own effort."
+  },
+  {
+    "title": "Burger Rush: How I Built a Browser Game with AI",
+    "tag": "Game Development",
+    "description": "How I built a fast-paced browser game using Google AI Studio",
+    "image": "/img/burger-rush-game.webp",
+    "date": "30 Nov 2026",
+    "slug": "burger-rush-blog",
+    "content": "## Goal\n\nI wanted to build a small, fun game that runs directly in the browser, with no download or install. The idea was simple: ingredients fall from the top, the player catches them in the right order to build a burger, dodges the wrong foods, and tries to beat their high score. It was also a chance to see how far I could go by building with AI tools.\n\n## What I Did\n\n- Wrote the game idea and rules clearly, then gave them as prompts in Google AI Studio.\n- Built the core loop: falling ingredients, a catching plate, score, and a stacking burger.\n- Added the ingredient order rule, wrong foods to dodge, and a high score.\n- Tested the game again and again, then improved the prompts and fixed what felt wrong.\n- Made it work on mobile screens too, and published the game link.\n\n## Difficulties & How I Solved Them\n\n### Problem: AI did not give the exact result from my first prompt\n\n**Solution:** I wrote smaller, clearer prompts and changed one thing at a time.\n\n### Problem: Game speed and difficulty felt too easy or too hard\n\n**Solution:** I played many rounds and tuned the falling speed and spawn rate.\n\n### Problem: Catching the right ingredient in order was confusing\n\n**Solution:** I made the next required ingredient visible so the player knows what to catch.\n\n### Problem: Controls were awkward on a phone\n\n**Solution:** I tested on mobile and adjusted the touch controls and layout.\n\n## What I Learned\n\n- Clear prompts give much better results. Being specific saves time.\n- A game needs a lot of testing. Small changes in speed or rules change how it feels.\n- AI is a good helper, but I still need to understand the code and decide what is right.\n- Always test on both desktop and mobile.",
+    "builtWith": "Google AI Studio, HTML, CSS, JavaScript",
+    "goal": "I wanted to build a small, fun game that runs directly in the browser, with no download or install. The idea was simple: ingredients fall from the top, the player catches them in the right order to build a burger, dodges the wrong foods, and tries to beat their high score. It was also a chance to see how far I could go by building with AI tools.",
+    "instructions": [
+      "Wrote the game idea and rules clearly, then gave them as prompts in Google AI Studio.",
+      "Built the core loop: falling ingredients, a catching plate, score, and a stacking burger.",
+      "Added the ingredient order rule, wrong foods to dodge, and a high score.",
+      "Tested the game again and again, then improved the prompts and fixed what felt wrong.",
+      "Made it work on mobile screens too, and published the game link."
+    ],
+    "difficulties": [
+      {
+        "problem": "AI did not give the exact result from my first prompt",
+        "solution": "I wrote smaller, clearer prompts and changed one thing at a time."
+      },
+      {
+        "problem": "Game speed and difficulty felt too easy or too hard.",
+        "solution": "I played many rounds and tuned the falling speed and spawn rate."
+      },
+      {
+        "problem": "Catching the right ingredient in order was confusing.",
+        "solution": "I made the next required ingredient visible so the player knows what to catch."
+      },
+      {
+        "problem": "Controls were awkward on a phone.",
+        "solution": "I tested on mobile and adjusted the touch controls and layout."
+      }
+    ],
+    "learnings": [
+      "Clear prompts give much better results. Being specific saves time.",
+      "A game needs a lot of testing. Small changes in speed or rules change how it feels.",
+      "AI is a good helper, but I still need to understand the code and decide what is right.",
+      "Always test on both desktop and mobile."
+    ],
+    "links": [
+      {
+        "label": "Play the game",
+        "url": "https://burger-rush-1.ai.studio"
+      },
+      {
+        "label": "View code on GitHub",
+        "url": "https://github.com/urvashisaini0723-cpu/Burger-Rush-"
+      }
+    ]
+  },
+  {
+    "title": "Fly High Consultancy",
+    "tag": "Website",
+    "description": "How I built a responsive website for a study abroad and visa consultancy",
+    "image": "/img/fly-high-consultancy.webp",
+    "date": "02 Dec 2026",
+    "slug": "fly-high-consultancy",
+    "content": "## Goal\n\nFly High Consultancy is a study abroad and visa consultancy in Pehowa. It helps students and families with study, tourist and spouse visas for Canada, Australia, the UK, the USA, New Zealand and Europe, along with IELTS/PTE preparation and interview guidance. My goal was a clean, fast website that explains these services clearly, works on a phone, and makes it easy to ask for a free consultation.\n\n## What I Did\n\n- Listed the services, countries and visitor questions, and planned the sections around them.\n- Designed a clean, responsive layout for mobile and desktop.\n- Added SEO basics: a clear page title, meta description with local keywords (Pehowa), and a canonical link.\n- Added a social share preview image (1200 x 630) so the link looks good when shared.\n- Uploaded the code to GitHub and deployed the website on Vercel.\n\n## Difficulties & How I Solved Them\n\n### Problem: Many services and countries could make the page look crowded\n\n**Solution:** I grouped them into clear sections with short text.\n\n### Problem: Most visitors would open the website on a phone\n\n**Solution:** I tested small screens and adjusted the layout.\n\n### Problem: The website needed to appear in local searches\n\n**Solution:** I wrote the title and description with the service and the city name.\n\n### Problem: The shared link looked plain on WhatsApp and social media\n\n**Solution:** I added an Open Graph title, description and image.\n\n## What I Learned\n\n- Start from the visitor: what services, which countries, and how to contact.\n- SEO basics like title and description matter a lot for a local business.\n- Design for mobile first, because most visitors use phones.\n- GitHub with Vercel makes updating a live website quick and simple.",
+    "builtWith": "Web development, GitHub (code), Vercel (hosting)",
+    "goal": "Fly High Consultancy is a study abroad and visa consultancy in Pehowa. It helps students and families with study, tourist and spouse visas for Canada, Australia, the UK, the USA, New Zealand and Europe, along with IELTS/PTE preparation and interview guidance. My goal was a clean, fast website that explains these services clearly, works on a phone, and makes it easy to ask for a free consultation.",
+    "instructions": [
+      "Listed the services, countries and visitor questions, and planned the sections around them.",
+      "Designed a clean, responsive layout for mobile and desktop.",
+      "Added SEO basics: a clear page title, meta description with local keywords (Pehowa), and a canonical link.",
+      "Added a social share preview image (1200 x 630) so the link looks good when shared.",
+      "Uploaded the code to GitHub and deployed the website on Vercel."
+    ],
+    "difficulties": [
+      {
+        "problem": "Many services and countries could make the page look crowded.",
+        "solution": "I grouped them into clear sections with short text."
+      },
+      {
+        "problem": "Most visitors would open the website on a phone.",
+        "solution": "I tested small screens and adjusted the layout."
+      },
+      {
+        "problem": "The website needed to appear in local searches.",
+        "solution": "I wrote the title and description with the service and the city name."
+      },
+      {
+        "problem": "The shared link looked plain on WhatsApp and social media.",
+        "solution": "I added an Open Graph title, description and image."
+      }
+    ],
+    "learnings": [
+      "Start from the visitor: what services, which countries, and how to contact.",
+      "SEO basics like title and description matter a lot for a local business.",
+      "Design for mobile first, because most visitors use phones.",
+      "GitHub with Vercel makes updating a live website quick and simple."
+    ],
+    "links": [
+      {
+        "label": "Visit the website",
+        "url": "https://fly-high-consultancy.vercel.app"
+      },
+      {
+        "label": "View code on GitHub",
+        "url": "https://github.com/urvashisaini0723-cpu/fly-high-consultancy"
+      }
+    ]
+  }
+]

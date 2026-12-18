@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase.js";
-import { BLOG_POSTS } from "../../../../data/content.js";
+import blogsJson from "../../../../data/blogs.json";
 import {
   BLOG_AUTHOR_DEFAULT,
   BLOG_LIMITS,
@@ -33,7 +33,7 @@ async function writeSiteContent(content) {
 
 /* ---------------- defaults ---------------- */
 
-const STATIC_BASELINE = (Array.isArray(BLOG_POSTS) ? BLOG_POSTS : []).map((post) => normalizeBlogPost(post));
+const STATIC_BASELINE = (Array.isArray(blogsJson) ? blogsJson : []).map((post) => normalizeBlogPost(post));
 const DEFAULT_CATEGORY = "Web Development";
 
 function slugRoot(value) {
@@ -301,7 +301,7 @@ export default function Blog() {
             </table>
           </div>
           <p className="admin-hint">
-            Public blog page in posts ko Supabase se automatically padhta hai. Draft posts sirf admin panel mein dikhte hain.
+            Public blog page blogs.json + Supabase posts ko merge karke padhta hai. Draft posts sirf admin panel mein dikhte hain.
           </p>
         </>
       ) : (

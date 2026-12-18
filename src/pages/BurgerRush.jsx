@@ -1,6 +1,10 @@
-import { BLOG_POSTS } from "../data/content.js";
+import blogsJson from "../data/blogs.json";
+import { normalizeBlogPost } from "../data/blog.js";
 
-const post = BLOG_POSTS.find((p) => p.id === "burger-rush-blog");
+const rawPost = (Array.isArray(blogsJson) ? blogsJson : []).find(
+  (p) => p.id === "burger-rush-blog" || p.slug === "burger-rush-blog"
+);
+const post = rawPost ? normalizeBlogPost(rawPost) : null;
 
 export default function BurgerRush() {
   if (!post) {

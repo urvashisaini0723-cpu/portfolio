@@ -26,7 +26,9 @@ portfolio/
 │   ├── index.js            # Production static server + /api/contact + /api/health
 │   ├── contactApi.js       # Brevo email client
 │   └── contactHandler.js   # Validation, rate limit, CORS, JSON responses
+├── .github/workflows/auto-blog.yml # Daily Auto Blog Agent (cron + manual)
 ├── scripts/
+│   ├── auto-blog.mjs       # Google CSE → Groq → Pixabay → blogs.json (+ optional git push)
 │   └── test-email.mjs      # Standalone Brevo test
 ├── public/
 │   ├── favicon.svg
@@ -43,6 +45,7 @@ portfolio/
 │   ├── main.jsx            # React entry point
 │   ├── App.jsx               # Main app (Header, Hero, About, Skills, Learning, Projects, Contact, Footer)
 │   ├── index.css             # Tailwind theme + grain/stamp/marquee CSS
+│   ├── data/blogs.json       # Blog posts (migrated old cards + Auto Blog Agent posts)
 │   ├── data/content.js       # All page copy and links (NAV_ITEMS, PROJECTS, CONTACT, etc.)
 │   ├── hooks/
 │   │   ├── useSmoothScroll.js  # Lenis + GSAP ticker + anchor navigation
@@ -75,9 +78,20 @@ portfolio/
 | `npm run preview` | Preview production build (includes API) |
 | `npm start` | Serve `dist/` + `/api/contact` (Node server) |
 | `npm run test:email` | Send Brevo test email |
+| `npm run blog:auto:dry` | Test Auto Blog Agent without saving/pushing |
+| `npm run blog:auto` | Generate daily blog → `src/data/blogs.json` |
+| `npm run blog:auto:push` | Generate + git add/commit/push (Vercel deploy) |
 
-## Blog (admin)
-- Public `/blog` reads Supabase `site_content.BLOG_POSTS`, fallback `BLOG_POSTS`.
+## Blog (blogs.json + auto agent + admin)
+- Public `/blog` baseline is `src/data/blogs.json` (fields: title, tag, description,
+  image, date, slug, content; old project cards moved here). Supabase
+  `site_content.BLOG_POSTS` posts merge on top when configured (same slug = admin wins).
+- Auto Blog Agent: `scripts/auto-blog.mjs` publishes in English 3 days a week
+  (Mon/Wed/Fri 08:00 IST) via `.github/workflows/auto-blog.yml` or locally. Uses
+  `GROQ_API_KEY`, `PIXABAY_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_CX` (`.env` locally,
+  GitHub Actions secrets in CI). Skips duplicate titles and one post per day by
+  default; optional `GROQ_MODEL`; falls back to a model-chosen topic if Google
+  search is unavailable.
 - Admin `/admin/blog`: simple editor for title, URL slug, category, author name,
   tags, featured image (upload or image URL), content + blog font size, meta title,
   meta description, FAQs. Buttons: Publish / Save Draft / Edit / Delete.
@@ -87,6 +101,14 @@ portfolio/
 - Server env (not `VITE_`): `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`. SQL: `supabase/migrations/20261204_blog_agent.sql`.
 
 ## Environment Variables
+
+Auto Blog Agent (local `.env` + GitHub Actions secrets) — never prefix with `VITE_`:
+```
+GROQ_API_KEY=your_groq_api_key_here
+GOOGLE_API_KEY=your_google_api_key_here
+GOOGLE_CX=your_google_cx_here
+PIXABAY_API_KEY=your_pixabay_api_key_here
+```
 
 Server-side (Render) — never prefix with `VITE_`:
 ```
