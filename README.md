@@ -6,7 +6,7 @@ Kaithal, Haryana. Built as a single-page React site with a warm, editorial
 
 ## Live site
 
-- Frontend: https://urvashi-portfolio-tawny.vercel.app
+- Frontend: https://portfolio-urvashi11.vercel.app
 - API: https://urvashi-portfolio-api.onrender.com
 
 ## Tech stack
@@ -154,14 +154,20 @@ Brevo key stays on Render and is never included in the browser bundle.
 
 ### Vercel (frontend)
 
+- Live URL: https://portfolio-urvashi11.vercel.app
+- Vercel project: `urvashi11/portfolio`
+- The project is connected to GitHub repository
+  `urvashisaini0723-cpu/portfolio` (branch `main`), so every push — including
+  Auto Blog Agent commits — auto-deploys the live site.
 - Build command: `npm run build`
 - Output directory: `dist`
 - Environment variable: `VITE_API_BASE_URL=https://urvashi-portfolio-api.onrender.com`
-  (Production and Preview)
+  (Production and Preview; if omitted, the site uses Vercel's same-origin
+  serverless `/api/contact` wrapper, which needs the Brevo env vars in Vercel).
 
-Deploy with `vercel --prod`, or connect the GitHub repository in
-**Vercel → Project → Settings → Git** to deploy automatically on every push.
-The committed `vercel.json` keeps the Vite build settings consistent.
+The committed `vercel.json` keeps the Vite build settings consistent. The old
+`urvashi-portfolio-tawny.vercel.app` URL belongs to a separate, unconnected
+Vercel project and is not the canonical live site.
 
 ### Render (API)
 
@@ -177,7 +183,7 @@ Set `BREVO_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`,
 wildcard, for example:
 
 ```text
-https://urvashi-portfolio-tawny.vercel.app,https://urvashi-portfolio-*.vercel.app
+https://portfolio-urvashi11.vercel.app,https://portfolio-*.vercel.app
 ```
 
 `render.yaml` describes the API service; Render auto-deploys it from `main`.
@@ -195,8 +201,6 @@ the production domain changes.
 
 - `og-image.webp` is portrait-shaped; a 1200×630 landscape image renders better
   in social previews.
-- The Vercel project needs a GitHub login connection before it can auto-deploy
-  from the repository; until then use `vercel --prod`.
 
 ## Auto Blog Agent (3 days a week, blogs.json)
 
@@ -294,8 +298,9 @@ The workflow is committed at `.github/workflows/auto-blog.yml`.
    `github-actions[bot]`, and pushes to `main`.
 5. To run it manually: **Actions → Auto Blog Agent → Run workflow**. Tick `dry_run`
    to test without saving/pushing.
-6. Make sure the Vercel project is connected to this GitHub repo with production
-   branch `main`; the bot's push then auto-deploys the site.
+6. The Vercel project (`urvashi11/portfolio`, live at
+   https://portfolio-urvashi11.vercel.app) is connected to this GitHub repo with
+   production branch `main`; the bot's push auto-deploys the site.
 
 If Groq or Pixabay is invalid/unavailable, the job fails and `blogs.json` stays
 unchanged. Google Custom Search failures fall back to a model-chosen topic (see

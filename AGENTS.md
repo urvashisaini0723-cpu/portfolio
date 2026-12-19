@@ -116,7 +116,7 @@ BREVO_API_KEY=your_brevo_api_key_here
 CONTACT_TO_EMAIL=urvashisaini0723@gmail.com
 CONTACT_FROM_EMAIL=urvashisaini0723@gmail.com
 CONTACT_FROM_NAME=Urvashi Saini Portfolio
-ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173,https://urvashi-portfolio-tawny.vercel.app,https://urvashi-portfolio-*.vercel.app
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173,https://portfolio-urvashi11.vercel.app,https://portfolio-*.vercel.app
 ```
 
 Frontend (Vercel, safe to expose):
@@ -140,10 +140,11 @@ On Vercel, posts to `VITE_API_BASE_URL/api/contact` (Render); local dev uses the
 - Validation: name (1-100 chars), email (valid format), message (5-5000 chars)
 
 ## Deployment (current)
-- **Frontend:** Vercel — https://urvashi-portfolio-tawny.vercel.app
+- **Frontend:** Vercel — https://portfolio-urvashi11.vercel.app
 - **API:** Render — https://urvashi-portfolio-api.onrender.com
-- Vercel build uses `VITE_API_BASE_URL`; Render CORS uses `ALLOWED_ORIGINS`.
-- `vercel --prod` deploys the frontend; Render auto-deploys the API from `main`.
+- The Vercel project (`urvashi11/portfolio`) is connected to this GitHub repo; pushing to `main` auto-deploys the live site.
+- Vercel build uses `VITE_API_BASE_URL` or same-origin Vercel serverless `/api/contact`; Render CORS uses `ALLOWED_ORIGINS`.
+- The old `urvashi-portfolio-tawny.vercel.app` is a separate, unconnected Vercel project — do not use it as the canonical/live URL.
 - Fallbacks: `api/contact.js` (Vercel serverless), `netlify/functions/contact.mjs`, or a single Node host.
 
 ## Key Files to Edit

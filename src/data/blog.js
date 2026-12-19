@@ -10,7 +10,7 @@
 
 export const BLOG_SITE_URL = (
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
-  "https://urvashi-portfolio-tawny.vercel.app"
+  "https://portfolio-urvashi11.vercel.app"
 ).replace(/\/+$/, "");
 
 export const BLOG_PLACEHOLDER_IMAGE = "/og-image.webp";
