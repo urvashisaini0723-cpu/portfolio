@@ -6,7 +6,8 @@
 //      AI tools / tech / student career tips for India).
 //   2. Ask Groq to write an English blog and return JSON:
 //      { title, tag, description, slug, content }
-//   3. Fetch a relevant cover image URL from Pixabay API.
+//   3. Find a unique, topic-relevant cover image on Pixabay and download it to
+//      public/img/blogs/<slug>-<pixabay-id>.jpg (stable local URL, never expires).
 //   4. Save { title, tag, description, image, date, slug, content } to
 //      src/data/blogs.json (newest first).
 //   5. Optionally git add / commit / push (--push) so Vercel auto-deploys.
@@ -17,7 +18,7 @@
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFile, writeFile, rename } from "node:fs/promises";
+import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import dotenv from "dotenv";
 
@@ -67,31 +68,145 @@ export const TOPIC_NICHES = [
 ];
 
 export const PIXABAY_QUERY_BY_TAG = {
-  "AI Tools": "artificial intelligence technology",
+  "AI Tools": "artificial intelligence",
   Tech: "technology laptop",
-  Career: "student career education",
-  Programming: "programming code laptop",
-  "Web Development": "web development laptop",
+  Career: "office career",
+  Programming: "programming code",
+  "Web Development": "web development",
 };
 
-// More specific English image queries based on keywords in the blog title.
-const PIXABAY_KEYWORD_QUERIES = [
-  [/resume|\bcv\b|interview/i, "resume job interview"],
-  [/internship/i, "internship office students"],
-  [/cyber\s*security|cybersecurity/i, "cyber security technology"],
-  [/coding|programming|python|java\b|developer|\bdsa\b/i, "programming code laptop"],
-  [/\bai\b|artificial intelligence|chatgpt|gemini|machine learning/i, "artificial intelligence technology"],
-  [/website|web development|frontend|backend|react\b|html\b|css\b/i, "web development laptop"],
-  [/data science|data analyst|analytics|cloud computing/i, "data analytics technology"],
-  [/college|student|exam|study|padhai/i, "students studying laptop"],
+// Topic-specific Pixabay queries. Short queries with a matching category give
+// far more relevant results than one long multi-word query.
+const PIXABAY_RULES = [
+  {
+    pattern: /image\s*generator|ai[\s-]*image|ai[\s-]*art|midjourney|dall[\s·-]*e|stable\s*diffusion|text[\s-]*to[\s-]*image/i,
+    queries: [
+      { query: "image editing laptop", category: "computer" },
+      { query: "graphic tablet drawing", category: "computer" },
+      { query: "digital art tablet", category: "computer" },
+    ],
+  },
+  {
+    pattern: /writing assistant|grammarly|quillbot|essay|assignment|proofread|paraphras|content writing/i,
+    queries: [
+      { query: "essay writing student", category: "education" },
+      { query: "writing laptop", category: "education" },
+      { query: "student laptop", category: "education" },
+    ],
+  },
+  {
+    pattern: /resume|\bcv\b|interview/i,
+    queries: [
+      { query: "resume interview", category: "business" },
+      { query: "job interview", category: "business" },
+      { query: "resume cv", category: "business" },
+    ],
+  },
+  {
+    pattern: /internship/i,
+    queries: [
+      { query: "young professionals office", category: "business" },
+      { query: "job interview", category: "business" },
+      { query: "office teamwork", category: "business" },
+    ],
+  },
+  {
+    pattern: /cyber\s*security|cybersecurity/i,
+    queries: [
+      { query: "cyber security", category: "computer" },
+      { query: "hacker code", category: "computer" },
+    ],
+  },
+  {
+    pattern: /coding|programming|python|java\b|\bdsa\b|developer|software/i,
+    queries: [
+      { query: "programming code", category: "computer" },
+      { query: "coding laptop", category: "computer" },
+    ],
+  },
+  {
+    pattern: /website|web development|frontend|backend|react\b|html\b|css\b/i,
+    queries: [
+      { query: "web development", category: "computer" },
+      { query: "coding laptop", category: "computer" },
+    ],
+  },
+  {
+    pattern: /data science|data analyst|analytics|cloud computing/i,
+    queries: [
+      { query: "data analytics", category: "computer" },
+      { query: "cloud computing", category: "computer" },
+    ],
+  },
+  {
+    pattern: /\bai\b|artificial intelligence|chatgpt|gemini|machine learning/i,
+    queries: [
+      { query: "artificial intelligence", category: "computer" },
+      { query: "ai robot technology", category: "computer" },
+      { query: "laptop technology", category: "computer" },
+    ],
+  },
+  {
+    pattern: /college|student|exam|study|padhai|education/i,
+    queries: [
+      { query: "college student", category: "education" },
+      { query: "student studying", category: "education" },
+      { query: "student laptop", category: "education" },
+    ],
+  },
 ];
 
-export function buildPixabayQuery({ title = "", tag = "" } = {}) {
-  const haystack = `${title} ${tag}`;
-  for (const [pattern, queryText] of PIXABAY_KEYWORD_QUERIES) {
-    if (pattern.test(haystack)) return queryText;
+const PIXABAY_TAG_QUERIES = {
+  "AI Tools": [
+    { query: "artificial intelligence", category: "computer" },
+    { query: "ai robot technology", category: "computer" },
+    { query: "laptop technology", category: "computer" },
+  ],
+  Tech: [
+    { query: "technology laptop", category: "computer" },
+    { query: "technology", category: "computer" },
+  ],
+  Career: [
+    { query: "office career", category: "business" },
+    { query: "resume interview", category: "business" },
+    { query: "student laptop", category: "education" },
+  ],
+  Programming: [
+    { query: "programming code", category: "computer" },
+    { query: "coding laptop", category: "computer" },
+  ],
+  "Web Development": [
+    { query: "web development", category: "computer" },
+    { query: "coding laptop", category: "computer" },
+  ],
+};
+
+const PIXABAY_FALLBACK_QUERIES = [
+  { query: "technology students", category: "computer" },
+  { query: "student laptop", category: "education" },
+  { query: "technology", category: "computer" },
+];
+
+export function buildPixabayQueries({ title = "", tag = "" } = {}) {
+  const queries = [];
+  const add = (spec) => {
+    if (!spec?.query) return;
+    if (queries.some((item) => item.query === spec.query && item.category === spec.category)) return;
+    queries.push(spec);
+  };
+  for (const rule of PIXABAY_RULES) {
+    if (rule.pattern.test(title)) {
+      for (const spec of rule.queries) add(spec);
+    }
   }
-  return PIXABAY_QUERY_BY_TAG[tag] || "technology education";
+  for (const spec of PIXABAY_TAG_QUERIES[tag] || []) add(spec);
+  for (const spec of PIXABAY_FALLBACK_QUERIES) add(spec);
+  if (!queries.length) add({ query: PIXABAY_QUERY_BY_TAG[tag] || "technology education" });
+  return queries;
+}
+
+export function buildPixabayQuery({ title = "", tag = "" } = {}) {
+  return buildPixabayQueries({ title, tag })[0]?.query || "technology";
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -451,36 +566,172 @@ export function validateGeneratedPost(raw, { niche, existingTitles = [], existin
 /* 3) Pixabay — cover image URL                                        */
 /* ------------------------------------------------------------------ */
 
-export async function findPixabayImage({ apiKey, tag, title = "", dayIndex = 0, fetchImpl = fetch }) {
-  const primary = buildPixabayQuery({ title, tag });
-  const queries = [...new Set([primary, "technology students laptop"])];
+const IMAGE_EXTENSIONS = {
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
-  for (const query of queries) {
+function normalizeWords(value) {
+  return String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function pixabayHitUrl(hit) {
+  return cleanInline(hit?.largeImageURL || hit?.webformatURL || hit?.imageURL);
+}
+
+function scorePixabayHit(hit, query, titleWords) {
+  const tagText = normalizeWords(`${hit?.tags || ""} ${hit?.type || ""}`);
+  const queryWords = normalizeWords(query).split(" ").filter((word) => word.length > 2);
+  let score = 0;
+  for (const word of queryWords) if (tagText.includes(word)) score += 2;
+  for (const word of titleWords) if (tagText.includes(word)) score += 1;
+  return score;
+}
+
+function extensionForImage(contentType, url) {
+  const type = cleanInline(contentType).split(";")[0].toLowerCase();
+  if (IMAGE_EXTENSIONS[type]) return IMAGE_EXTENSIONS[type];
+  const match = /\.(jpe?g|png|webp)(?:[?#]|$)/i.exec(String(url));
+  if (match) return match[1].toLowerCase() === "jpeg" ? "jpg" : match[1].toLowerCase();
+  return "jpg";
+}
+
+async function downloadPixabayImage({ url, directory, baseName, fetchImpl = fetch }) {
+  let res;
+  try {
+    res = await fetchImpl(url, {
+      headers: { Accept: "image/*" },
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout
+        ? AbortSignal.timeout(60_000)
+        : undefined,
+    });
+  } catch (error) {
+    throw new Error(`image download failed: ${error.message}`);
+  }
+  if (!res.ok) throw new Error(`image download error ${res.status}`);
+  const contentType = res.headers.get("content-type") || "";
+  if (contentType && !/^image\//i.test(contentType)) {
+    throw new Error(`image download returned ${contentType}`);
+  }
+  const buffer = Buffer.from(await res.arrayBuffer());
+  if (buffer.length < 5_000) throw new Error("downloaded image is unexpectedly small");
+
+  const ext = extensionForImage(contentType, url);
+  const safeBase = String(baseName || "blog")
+    .replace(/[^a-z0-9-]+/gi, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80) || "blog";
+  const fileName = `${safeBase}.${ext}`;
+  await mkdir(directory, { recursive: true });
+  const filePath = path.join(directory, fileName);
+  await writeFile(filePath, buffer);
+  return { fileName, filePath, bytes: buffer.length };
+}
+
+export function extractPixabayIdFromImage(image = "") {
+  const match = /-(\d+)\.(?:jpe?g|png|webp)(?:[?#].*)?$/i.exec(cleanInline(image));
+  return match ? match[1] : "";
+}
+
+export async function findPixabayImage({
+  apiKey,
+  tag,
+  title = "",
+  dayIndex = 0,
+  excludeIds = new Set(),
+  downloadDir = null,
+  baseName = "blog",
+  fetchImpl = fetch,
+}) {
+  const queries = buildPixabayQueries({ title, tag });
+  const titleWords = [...titleTokens(title)];
+  const usedIds = new Set([...excludeIds].map(String));
+  const errors = [];
+
+  for (const spec of queries) {
     const url = new URL(PIXABAY_ENDPOINT);
     url.searchParams.set("key", apiKey);
-    url.searchParams.set("q", query);
+    url.searchParams.set("q", spec.query);
+    if (spec.category) url.searchParams.set("category", spec.category);
     url.searchParams.set("image_type", "photo");
     url.searchParams.set("orientation", "horizontal");
     url.searchParams.set("safesearch", "true");
-    url.searchParams.set("per_page", "5");
+    url.searchParams.set("per_page", "30");
 
-    const data = await fetchJson(
-      url.toString(),
-      { headers: { Accept: "application/json" } },
-      "Pixabay API",
-      fetchImpl,
-      30_000
-    );
+    let data;
+    try {
+      data = await fetchJson(
+        url.toString(),
+        { headers: { Accept: "application/json" } },
+        "Pixabay API",
+        fetchImpl,
+        30_000
+      );
+    } catch (error) {
+      errors.push(error.message);
+      continue;
+    }
 
     const hits = Array.isArray(data.hits) ? data.hits : [];
-    const usable = hits.filter((hit) => /^https:\/\//i.test(cleanInline(hit.largeImageURL || hit.webformatURL)));
-    if (usable.length) {
-      const picked = usable[Math.abs(dayIndex) % Math.min(usable.length, 3)];
-      return picked.largeImageURL || picked.webformatURL;
+    const scored = hits
+      .filter((hit) => {
+        const id = String(hit?.id || "");
+        return id && !usedIds.has(id) && /^https:\/\//i.test(pixabayHitUrl(hit));
+      })
+      .map((hit, index) => ({
+        id: String(hit.id),
+        url: pixabayHitUrl(hit),
+        score: scorePixabayHit(hit, spec.query, titleWords),
+        index,
+      }))
+      .sort((a, b) => b.score - a.score || a.index - b.index);
+    if (!scored.length) continue;
+
+    // Keep only the most relevant group, then rotate within it for variety.
+    const bestScore = scored[0].score;
+    const pool = scored
+      .filter((item) => item.score >= Math.max(1, bestScore - 1))
+      .slice(0, 10);
+    const rotated = pool.map((_, index) => pool[(index + Math.abs(dayIndex)) % pool.length]);
+
+    for (const candidate of rotated) {
+      try {
+        if (!downloadDir) {
+          return {
+            image: candidate.url,
+            url: candidate.url,
+            pixabayId: candidate.id,
+            query: spec.query,
+            fileRelativePath: null,
+          };
+        }
+        const downloaded = await downloadPixabayImage({
+          url: candidate.url,
+          directory: downloadDir,
+          baseName: `${baseName}-${candidate.id}`,
+          fetchImpl,
+        });
+        return {
+          image: `/img/blogs/${downloaded.fileName}`,
+          url: candidate.url,
+          pixabayId: candidate.id,
+          query: spec.query,
+          fileName: downloaded.fileName,
+          fileRelativePath: path.join("public", "img", "blogs", downloaded.fileName),
+          bytes: downloaded.bytes,
+        };
+      } catch (error) {
+        usedIds.add(candidate.id);
+        errors.push(error.message);
+      }
     }
   }
 
-  throw new Error(`Pixabay se "${tag}" ke liye koi image nahi mili.`);
+  throw new Error(
+    `Pixabay se "${title || tag}" ke liye koi nayi image download nahi ho payi.${errors.length ? ` (${errors[0]})` : ""}`
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -496,6 +747,7 @@ async function writeJsonAtomic(filePath, data) {
 export function publishWithGit({
   rootDir = ROOT,
   relativePath = BLOGS_RELATIVE_PATH,
+  extraPaths = [],
   title = "",
   logger = console,
 } = {}) {
@@ -506,7 +758,8 @@ export function publishWithGit({
       stdio: inherit ? "inherit" : "pipe",
     });
 
-  git(["add", relativePath], { inherit: true });
+  const pathsToAdd = [relativePath, ...extraPaths].filter(Boolean);
+  git(["add", "--", ...pathsToAdd], { inherit: true });
 
   let staged = false;
   try {
@@ -618,11 +871,14 @@ export async function runAutoBlog({
 
   const existingTitles = blogs.map((post) => cleanInline(post.title)).filter(Boolean);
   const existingSlugs = new Set();
+  const usedImageIds = new Set();
   for (const post of blogs) {
     for (const value of [post.slug, post.id]) {
       const slug = slugifySlug(cleanInline(value));
       if (slug) existingSlugs.add(slug);
     }
+    const imageId = extractPixabayIdFromImage(post.image || post.cover);
+    if (imageId) usedImageIds.add(imageId);
   }
 
   let query = "";
@@ -691,13 +947,20 @@ export async function runAutoBlog({
   }
   logger.log(`[auto-blog] Title: ${generated.title}`);
 
-  const image = await findPixabayImage({
+  const imageResult = await findPixabayImage({
     apiKey: config.pixabayApiKey,
     tag: generated.tag,
     title: generated.title,
     dayIndex,
+    excludeIds: usedImageIds,
+    downloadDir: options.dryRun ? null : path.join(rootDir, "public", "img", "blogs"),
+    baseName: generated.slug,
     fetchImpl,
   });
+  const image = imageResult.image;
+  logger.log(
+    `[auto-blog] Pixabay image #${imageResult.pixabayId} ("${imageResult.query}") → ${image}`
+  );
 
   const post = {
     title: generated.title,
@@ -719,10 +982,16 @@ export async function runAutoBlog({
   logger.log(`[auto-blog] Saved ${BLOGS_RELATIVE_PATH} (${nextBlogs.length} posts total).`);
 
   if (options.push) {
-    publishWithGit({ rootDir, relativePath: BLOGS_RELATIVE_PATH, title: post.title, logger });
+    publishWithGit({
+      rootDir,
+      relativePath: BLOGS_RELATIVE_PATH,
+      extraPaths: imageResult.fileRelativePath ? [imageResult.fileRelativePath] : [],
+      title: post.title,
+      logger,
+    });
   } else {
     logger.log(
-      `[auto-blog] Next: git add ${BLOGS_RELATIVE_PATH} && git commit -m "chore(blog): add daily auto blog" && git push (ya: npm run blog:auto:push)`
+      `[auto-blog] Next: git add ${BLOGS_RELATIVE_PATH} public/img/blogs && git commit -m "chore(blog): add daily auto blog" && git push (ya: npm run blog:auto:push)`
     );
   }
 

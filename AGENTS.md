@@ -87,11 +87,13 @@ portfolio/
   image, date, slug, content; old project cards moved here). Supabase
   `site_content.BLOG_POSTS` posts merge on top when configured (same slug = admin wins).
 - Auto Blog Agent: `scripts/auto-blog.mjs` publishes in English 3 days a week
-  (Mon/Wed/Fri 08:00 IST) via `.github/workflows/auto-blog.yml` or locally. Uses
-  `GROQ_API_KEY`, `PIXABAY_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_CX` (`.env` locally,
-  GitHub Actions secrets in CI). Skips duplicate titles and one post per day by
-  default; optional `GROQ_MODEL`; falls back to a model-chosen topic if Google
-  search is unavailable.
+  (Mon/Wed/Fri 08:00 IST, plus backup cron windows) via `.github/workflows/auto-blog.yml`
+  or locally. Uses `GROQ_API_KEY`, `PIXABAY_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_CX`
+  (`.env` locally, GitHub Actions secrets in CI). Pixabay images are picked by topic,
+  deduplicated, and downloaded to `public/img/blogs/` (no expiring hotlinks, no
+  author photo; `BLOG_PLACEHOLDER_IMAGE` is `/img/blog-placeholder.svg`). Skips
+  duplicate titles and one post per day by default; optional `GROQ_MODEL`; falls back
+  to a model-chosen topic if Google search is unavailable.
 - Admin `/admin/blog`: simple editor for title, URL slug, category, author name,
   tags, featured image (upload or image URL), content + blog font size, meta title,
   meta description, FAQs. Buttons: Publish / Save Draft / Edit / Delete.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Blog cover placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b1a2e" />
+      <stop offset="1" stop-color="#7a3d5c" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.18" r="0.7">
+      <stop offset="0" stop-color="#e7a6bd" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#e7a6bd" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#glow)" />
+  <circle cx="980" cy="120" r="170" fill="#f4d7e2" fill-opacity="0.12" />
+  <circle cx="1090" cy="500" r="220" fill="#f4d7e2" fill-opacity="0.08" />
+  <circle cx="170" cy="520" r="120" fill="#f4d7e2" fill-opacity="0.07" />
+  <g fill="#f8edf2" font-family="Georgia, 'Times New Roman', serif">
+    <text x="90" y="310" font-size="72" font-weight="700" letter-spacing="2">urvashi*</text>
+    <text x="94" y="372" font-size="28" font-family="Arial, Helvetica, sans-serif" letter-spacing="8" fill-opacity="0.78">BLOG</text>
+  </g>
+</svg>

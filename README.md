@@ -213,10 +213,14 @@ Friday)** automatically:
    returns JSON with `title`, `tag`, `description` (2 lines), `slug`, and `content`
    (Markdown). Existing titles and slugs are sent to the model, and duplicate
    titles/slugs are rejected and retried up to 3 times.
-3. **Get a cover image URL** from Pixabay API based on the post tag.
+3. **Pick a unique, topic-relevant cover image** from Pixabay using keywords from
+   the post title/tag, skip images already used by earlier posts, download the
+   photo to `public/img/blogs/<slug>-<pixabay-id>.jpg`, and store that stable
+   local path in the post (Pixabay hotlink URLs expire).
 4. **Save the post** at the top of `src/data/blogs.json` with fields:
    `title`, `tag`, `description`, `image`, `date`, `slug`, `content`.
-5. **Commit and push** so Vercel auto-deploys the updated site.
+5. **Commit and push** `src/data/blogs.json` + the new image so Vercel
+   auto-deploys the updated site.
 
 The public `/blog` page and the admin Blog editor use `src/data/blogs.json` as the
 baseline. The two old cards (Burger Rush and Fly High Consultancy) were moved there
@@ -230,7 +234,7 @@ on top (same slug = admin edit wins), so both flows keep working.
 | `GROQ_API_KEY` | https://console.groq.com/keys | Starts with `gsk_`. Used for English blog generation. |
 | `GOOGLE_API_KEY` | Google Cloud Console → **APIs & Services → Library** → enable **Custom Search API** → **Credentials → Create credentials → API key** | Key for Programmable Search. |
 | `GOOGLE_CX` | https://programmablesearchengine.google.com/ → **Add new search engine** → choose **Search the entire web** → copy **Search engine ID** | Also called `cx`. If the UI asks for sites, add any site and enable "Search the entire web" in the engine settings. Free quota: 100 queries/day; agent uses about 1 per run. |
-| `PIXABAY_API_KEY` | https://pixabay.com/api/docs/ (log in / sign up → API key) | Used for the cover image URL. |
+| `PIXABAY_API_KEY` | https://pixabay.com/api/docs/ (log in / sign up → API key) | Used to search and download the cover image. |
 
 Optional: `GROQ_MODEL` (default `openai/gpt-oss-120b`). If `GROQ_API_KEY` is
 missing, the local script can fall back to an existing `LLM_API_KEY`.
@@ -266,7 +270,7 @@ missing, the local script can fall back to an existing `LLM_API_KEY`.
 
    ```bash
    npm run blog:auto
-   git add src/data/blogs.json && git commit -m "chore(blog): add auto blog" && git push
+   git add src/data/blogs.json public/img/blogs && git commit -m "chore(blog): add auto blog" && git push
    ```
 
 4. Or let the script do git add / commit / push in one command:
@@ -294,8 +298,12 @@ The workflow is committed at `.github/workflows/auto-blog.yml`.
    **Read and write permissions** (the workflow also requests `contents: write`).
    If branch protection exists on `main`, allow the GitHub Actions bot to push.
 4. The workflow runs **Monday, Wednesday and Friday at 08:00 IST** (`02:30 UTC`,
-   cron `30 2 * * 1,3,5`). It generates the blog, commits `src/data/blogs.json` as
-   `github-actions[bot]`, and pushes to `main`.
+   cron `30 2 * * 1,3,5`). Because GitHub's scheduler can delay/drop a cron
+   trigger, additional backup crons run at 08:15, 08:30, 08:45, 09:00, 09:30,
+   10:00, 11:00 and 12:00 IST; the first successful run publishes the post and
+   later runs skip because today's post already exists. It commits
+   `src/data/blogs.json` + `public/img/blogs/` as `github-actions[bot]`, and
+   pushes to `main`.
 5. To run it manually: **Actions → Auto Blog Agent → Run workflow**. Tick `dry_run`
    to test without saving/pushing.
 6. The Vercel project (`urvashi11/portfolio`, live at
@@ -303,7 +311,9 @@ The workflow is committed at `.github/workflows/auto-blog.yml`.
    production branch `main`; the bot's push auto-deploys the site.
 
 If Groq or Pixabay is invalid/unavailable, the job fails and `blogs.json` stays
-unchanged. Google Custom Search failures fall back to a model-chosen topic (see
+unchanged. Auto-agent cover images are stored locally under `public/img/blogs/`;
+if an image is ever missing, the blog UI uses the neutral
+`/img/blog-placeholder.svg` fallback (not the author portrait). Google Custom Search failures fall back to a model-chosen topic (see
 below) so publishing continues. If no new post is generated (for example, today's
 post already exists), no empty commit is created.
 
@@ -333,7 +343,7 @@ blog can still publish. Fixing the key restores fresh Google-based topic search.
     "title": "Blog title in English",
     "tag": "AI Tools",
     "description": "Two-line summary in English.",
-    "image": "https://cdn.pixabay.com/photo/....jpg",
+    "image": "/img/blogs/short-unique-slug-1234567.jpg",
     "date": "18 Dec 2026",
     "slug": "short-unique-slug",
     "content": "## Heading\n\nBlog content in Markdown..."

@@ -13,7 +13,7 @@ export const BLOG_SITE_URL = (
   "https://portfolio-urvashi11.vercel.app"
 ).replace(/\/+$/, "");
 
-export const BLOG_PLACEHOLDER_IMAGE = "/og-image.webp";
+export const BLOG_PLACEHOLDER_IMAGE = "/img/blog-placeholder.svg";
 
 // Fixed category list (guide field 10: exactly one, from a fixed dropdown).
 export const BLOG_CATEGORIES = [
@@ -166,7 +166,8 @@ const LEGACY_IMAGE_PATHS = {
   "/img/burger-rush-game.jpeg": "/img/burger-rush-game.webp",
   "/img/fly-high-consultancy.jpeg": "/img/fly-high-consultancy.webp",
   "/img/burger-rush.webp": "/img/burger-rush-game.webp",
-  "/og-image.jpg": "/og-image.webp",
+  "/og-image.jpg": "/img/blog-placeholder.svg",
+  "/og-image.webp": "/img/blog-placeholder.svg",
 };
 
 function normalizeLegacyImagePath(value) {
