@@ -2,21 +2,26 @@ name: Auto Blog Agent
 
 on:
   schedule:
-    # 3 days a week: Monday, Wednesday, Friday at 08:00 IST (02:30 UTC).
+    # Primary schedule: Monday, Wednesday, Friday at 08:00 IST (02:30 UTC).
+    # Runs every day at 08:00 IST so that if a scheduled day was missed, the
+    # next day acts as a catch-up slot (script exits immediately when the
+    # latest scheduled day already has a post).
     # GitHub Actions cron uses UTC: 1 = Monday, 3 = Wednesday, 5 = Friday.
-    - cron: "30 2 * * 1,3,5"
+    - cron: "30 2 * * *"
     # GitHub's scheduler can delay or drop a cron trigger by minutes/hours.
-    # These backup triggers give the job several chances around the scheduled
-    # IST morning slot; after the first successful publish the script exits
-    # quickly because a post with today's date already exists.
-    - cron: "45 2 * * 1,3,5"   # 08:15 IST
-    - cron: "0 3 * * 1,3,5"    # 08:30 IST
-    - cron: "15 3 * * 1,3,5"   # 08:45 IST
-    - cron: "30 3 * * 1,3,5"   # 09:00 IST
-    - cron: "0 4 * * 1,3,5"    # 09:30 IST
-    - cron: "30 4 * * 1,3,5"   # 10:00 IST
-    - cron: "30 5 * * 1,3,5"   # 11:00 IST
-    - cron: "30 6 * * 1,3,5"   # 12:00 IST
+    # These backup triggers give the job several chances across the day; after
+    # the first successful publish the script exits quickly because a post with
+    # the target date already exists.
+    - cron: "45 2 * * 1,3,5"         # 08:15 IST
+    - cron: "0 3 * * 1,3,5"          # 08:30 IST
+    - cron: "15 3 * * 1,3,5"         # 08:45 IST
+    - cron: "30 3 * * 1,3,5"         # 09:00 IST
+    - cron: "0 4 * * 1,3,5"          # 09:30 IST
+    - cron: "30 4 * * 1,3,5"         # 10:00 IST
+    - cron: "30 5 * * 1,3,5"         # 11:00 IST
+    - cron: "30 6 * * 1,3,5"         # 12:00 IST
+    - cron: "30 7,9,11,13,15 * * 1,3,5" # 13:00, 15:00, 17:00, 19:00, 21:00 IST
+    - cron: "30 14 * * *"            # 20:00 IST daily catch-up backup
   workflow_dispatch:
     inputs:
       dry_run:

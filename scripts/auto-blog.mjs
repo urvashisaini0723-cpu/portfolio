@@ -242,9 +242,34 @@ export function formatIndianDate(date = new Date()) {
   return `${String(day).padStart(2, "0")} ${MONTHS[month - 1]} ${year}`;
 }
 
-function isoDateIST(date = new Date()) {
-  const { year, month, day } = istParts(date);
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+const SCHEDULED_WEEKDAYS = new Set([1, 3, 5]); // Monday, Wednesday, Friday (IST)
+
+// The target date is the latest scheduled day (Mon/Wed/Fri IST) on or before
+// now. On Tue/Thu/Sat/Sun this acts as a catch-up slot: if the previous
+// scheduled day's post was missed (GitHub cron dropped/delayed), it gets
+// published late instead of being skipped. If that day already has a post,
+// runAutoBlog exits without doing any API work.
+export function resolveScheduledDate(now = new Date()) {
+  const { year, month, day } = istParts(now);
+  const current = new Date(Date.UTC(year, month - 1, day));
+  const target = new Date(current.getTime());
+  let guard = 0;
+  while (!SCHEDULED_WEEKDAYS.has(target.getUTCDay()) && guard < 7) {
+    target.setUTCDate(target.getUTCDate() - 1);
+    guard += 1;
+  }
+  const targetYear = target.getUTCFullYear();
+  const targetMonth = target.getUTCMonth() + 1;
+  const targetDay = target.getUTCDate();
+  const dateText = `${String(targetDay).padStart(2, "0")} ${MONTHS[targetMonth - 1]} ${targetYear}`;
+  return {
+    isScheduledDay: SCHEDULED_WEEKDAYS.has(current.getUTCDay()),
+    isCatchUp: target.getTime() !== current.getTime(),
+    year: targetYear,
+    dateText,
+    iso: `${targetYear}-${String(targetMonth).padStart(2, "0")}-${String(targetDay).padStart(2, "0")}`,
+    dayIndex: Math.floor(target.getTime() / 86_400_000),
+  };
 }
 
 export function slugifySlug(value = "") {
@@ -849,25 +874,26 @@ export async function runAutoBlog({
     throw new Error(`${BLOGS_RELATIVE_PATH} mein JSON array hona chahiye.`);
   }
 
-  const dateText = formatIndianDate(now);
-  const todayIso = isoDateIST(now);
+  const schedule = resolveScheduledDate(now);
+  const dateText = schedule.dateText;
   if (!options.force) {
-    const alreadyToday = blogs.find(
-      (post) => cleanInline(post.date) === dateText || String(post.publishedAt || "").slice(0, 10) === todayIso
+    const alreadyPublished = blogs.find(
+      (post) => cleanInline(post.date) === dateText || String(post.publishedAt || "").slice(0, 10) === schedule.iso
     );
-    if (alreadyToday) {
+    if (alreadyPublished) {
       logger.log(
-        `[auto-blog] Aaj (${dateText}) ka post already hai: "${alreadyToday.title}". Skip. (--force se ek aur add kar sakte hain.)`
+        `[auto-blog] ${dateText} ka post already hai: "${alreadyPublished.title}". Skip. (--force se ek aur add kar sakte hain.)`
       );
-      return { skipped: true, reason: "already-published-today", post: null };
+      return { skipped: true, reason: "already-published-for-date", post: null };
     }
   }
 
   const config = getConfig(env);
-  const year = istParts(now).year;
-  const dayIndex = Math.floor(now.getTime() / 86_400_000);
+  const year = schedule.year;
+  const dayIndex = schedule.dayIndex;
   const niche = selectNiche(dayIndex);
-  logger.log(`[auto-blog] Niche: ${niche.tag} | Date: ${dateText}`);
+  const catchUpNote = schedule.isCatchUp ? " (catch-up for missed scheduled day)" : "";
+  logger.log(`[auto-blog] Niche: ${niche.tag} | Date: ${dateText}${catchUpNote}`);
 
   const existingTitles = blogs.map((post) => cleanInline(post.title)).filter(Boolean);
   const existingSlugs = new Set();

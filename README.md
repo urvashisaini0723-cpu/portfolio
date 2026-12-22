@@ -297,13 +297,15 @@ The workflow is committed at `.github/workflows/auto-blog.yml`.
 3. Open **Settings → Actions → General → Workflow permissions** and select
    **Read and write permissions** (the workflow also requests `contents: write`).
    If branch protection exists on `main`, allow the GitHub Actions bot to push.
-4. The workflow runs **Monday, Wednesday and Friday at 08:00 IST** (`02:30 UTC`,
-   cron `30 2 * * 1,3,5`). Because GitHub's scheduler can delay/drop a cron
-   trigger, additional backup crons run at 08:15, 08:30, 08:45, 09:00, 09:30,
-   10:00, 11:00 and 12:00 IST; the first successful run publishes the post and
-   later runs skip because today's post already exists. It commits
-   `src/data/blogs.json` + `public/img/blogs/` as `github-actions[bot]`, and
-   pushes to `main`.
+4. The workflow runs **Monday, Wednesday and Friday at 08:00 IST** (`02:30 UTC`).
+   Because GitHub's scheduler can delay/drop a cron trigger, additional backup
+   crons run at 08:15, 08:30, 08:45, 09:00, 09:30, 10:00, 11:00, 12:00, 13:00,
+   15:00, 17:00, 19:00 and 21:00 IST on those days, plus daily catch-up runs at
+   08:00 and 20:00 IST. If a scheduled day was missed completely, the next day's
+   catch-up run publishes that missed post (with the scheduled date). The first
+   successful run publishes and later runs skip because that date's post already
+   exists. It commits `src/data/blogs.json` + `public/img/blogs/` as
+   `github-actions[bot]`, and pushes to `main`.
 5. To run it manually: **Actions → Auto Blog Agent → Run workflow**. Tick `dry_run`
    to test without saving/pushing.
 6. The Vercel project (`urvashi11/portfolio`, live at
